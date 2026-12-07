@@ -611,7 +611,7 @@ function render(){
   $('#view').onclick=null;$('#view').oninput=null;$('#view').onchange=null;
   $('#view').innerHTML=R[name]();
   if(R[name].after)R[name].after();
-  var title=name==='oversikt'?'Träning · Block 2':name==='pas'?sesName(c.a,(findRec(c.d||ymd(today()),c.a)||{}).variant||(c.a==='B'?variantNow():null)):ROUTES[name].t;
+  var title=name==='oversikt'?'Träning · Block 2':name==='pas'?sesName(c.a,(findRec(c.d||ymd(today()),c.a)||{}).variant||((c.a==='A'||c.a==='B')?variantNow():null)):ROUTES[name].t;
   $('#title').textContent=title;
   $('#back').hidden=MAIN.indexOf(name)>-1;
   renderNav(name);
