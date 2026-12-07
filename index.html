@@ -190,6 +190,7 @@ label.chk.done span{text-decoration:line-through;color:var(--color-muted)}
 <div id="rest" hidden></div>
 <div id="toast" hidden></div>
 <nav id="nav"></nav>
+<script>window.__HISTORIK__={"version":"h1","updated":"2026-12-07","source":"Hälsocoachen-chatten, 13 okt 2026 – 7 dec 2026","note":"Inga pass inlagda. Executorn som byggde appen kunde inte läsa Hälsocoachens chatt: SearchTranscripts/ReadTranscript utan in söker bara executorns egen session, som saknar historik. Inget är påhittat. När chatten kan läsas kan pass läggas till här, versionen höjas till h2 och slås ihop automatiskt vid start (befintliga datum+pass skrivs inte över).","sessions":[]};</script>
 <script>
 (function(){
 'use strict';
@@ -230,26 +231,35 @@ var PROG_FROM=2; /* index 2 = v. 51 */
 var REST_S=60;
 var EX={
  utat:{n:'Utåtrotation',img:'utatrotation',type:'kg',sets:2,reps:12,kg:12.5,per:'per arm',prog:true,tip:'Armbåge mot sidan, lugnt och kontrollerat. Lätt vikt, rotera ut från magen.'},
- bulg:{n:'Bulgariska utfall',img:'bulgariska_utfall',type:'kg',sets:3,reps:8,kg:0,per:'per ben',prog:true,tip:'<b>Lätt:</b> kroppsvikt eller 7,5 kg per hand. Rak överkropp, bakre foten på bänken.'},
+ bulg:{n:'Bulgariska utfall',img:'bulgariska_utfall',type:'kg',sets:3,reps:8,kg:10,per:'per ben',prog:true,tip:'10 kg per hand. Rak överkropp, bakre foten på bänken.'},
  lutb:{n:'Lutande hantelbänk',img:'lutande_hantelbank',type:'kg',sets:3,reps:10,kg:17.5,per:'',prog:true,alt:'armh',tip:'Alternativ: armhävningar 3×12 (byt med knappen nedan).'},
- armh:{n:'Armhävningar',img:null,type:'reps',sets:3,reps:12,per:'',prog:false,tip:'Rak kropp från huvud till häl. Gå gärna på knä om formen släpper.'},
- chins:{n:'Chins',img:'chins',type:'reps',sets:3,reps:7,per:'7+ reps',prog:false,tip:'Så många rena reps som möjligt, minst 7. Sänk dig kontrollerat.'},
- diag:{n:'Diagonal vedhuggning',img:'diagonal_vedhuggning',type:'kg',sets:3,reps:10,kg:5,per:'per sida',prog:true,bd:true,tip:'<b>5–7,5 kg, långsamt.</b> Rotera från höfter och bröstrygg, inte från ländryggen.'},
+ armh:{n:'Armhävningar',img:'armhavningar',type:'reps',sets:3,reps:12,per:'',prog:false,tip:'3×12. Gå på knä om formen släpper. Rak linje från huvud till häl (eller knä).'},
+ chins:{n:'Chins',img:'chins',type:'reps',sets:3,reps:7,per:'7+ reps',prog:false,tip:'Kontrollerat, utan att svinga. Så många rena reps som möjligt, minst 7.',tipRygg:'Kontrollerat, utan att svinga. Gör det ont i ryggen: häng bara still 20–30 s i stället.'},
+ diag:{n:'Diagonal vedhuggning',img:'diagonal_vedhuggning',type:'kg',sets:3,reps:10,kg:10,per:'per sida',prog:true,bd:true,tip:'10 kg per sida. Rotera från höfter och bröstrygg, inte från ländryggen.'},
+ vagg:{n:'Väggsittning',img:'vaggsittning',type:'sec',sets:3,reps:30,per:'',prog:false,target:'3×30–45 s',tip:'Håll 30–45 s. Rygg mot väggen, lår parallella med golvet, knän i 90°. Logga sekunderna.'},
+ gobl:{n:'Goblet squat',img:'goblet_squat',type:'kg',sets:3,reps:8,kg:0,per:'',prog:true,tip:'Håll hanteln mot bröstet, sitt djupt med rak rygg.'},
+ hbank:{n:'Bänkpress med hantlar',img:'hantelbank',type:'kg',sets:3,reps:10,kg:0,per:'',prog:true,tip:'Skulderblad bak, sänk med kontroll.'},
+ rmdl:{n:'Rumänsk marklyft med hantlar',img:'rumansk_marklyft_hantel',type:'kg',sets:3,reps:8,kg:0,per:'',prog:true,bd:true,tip:'Höften bakåt, rak rygg, hantlar nära benen.'},
+ omut:{n:'Omvända utfall med hantlar',img:'omvanda_utfall',type:'kg',sets:3,reps:8,kg:0,per:'per ben',prog:true,tip:'Steg bakåt, framknä över foten, rak överkropp.'},
+ hrod:{n:'Böjd hantelrodd',img:'hantelrodd',type:'kg',sets:3,reps:10,kg:0,per:'',prog:true,tip:'Plan rygg, dra armbågarna bakåt mot höften.'},
+ ofly:{n:'Omvända flyes',img:'omvanda_flyes',type:'kg',sets:3,reps:12,kg:0,per:'',prog:true,tip:'Lätt böjda armbågar, lyft ut åt sidorna till axelhöjd.'},
  hoft:{n:'Höftlyft',img:'hoftlyft',type:'kg',sets:3,reps:12,kg:0,per:'',prog:true,tip:'Kroppsvikt. Lägg en hantel på höften om det känns bra. Pressa upp med säte, inte ländrygg.'},
  fagel:{n:'Fågelhund',img:'fagelhund',type:'reps',sets:3,reps:8,per:'per sida',prog:false,tip:'Raka linjer, bålen stilla. Sträck motsatt arm och ben, 2 sek i toppläget.'},
  enar:{n:'Enarmsrodd på bänk',img:'enarmsrodd_bank',type:'kg',sets:3,reps:10,kg:15,per:'per arm',prog:true,tip:'Plan rygg, dra armbågen mot höften. Ingen rotation i överkroppen.'},
  sitt:{n:'Sittande axelpress med ryggstöd',img:'axelpress',type:'kg',sets:3,reps:8,kg:15,per:'',prog:true,tip:'Luta ryggen mot ryggstödet hela vägen. Pressa rakt upp, bred hållning.'},
  dead:{n:'Dead bug',img:'dead_bug',type:'reps',sets:3,reps:8,per:'per sida',prog:false,tip:'Ländryggen pressad mot golvet. Sänk motsatt arm och ben långsamt.'},
- sido:{n:'Sidoplanka',img:'sidoplanka',type:'sec',sets:2,reps:30,per:'per sida',prog:false,tip:'Kroppen i en rak linje, höfterna uppe. Stanna om det drar i ryggen.'},
+ sido:{n:'Sidoplanka',img:'sidoplanka',type:'sec',sets:2,reps:30,per:'per sida',prog:false,tip:'Kroppen i en rak linje, höfterna uppe. 2×30 s per sida. Stanna om det drar i ryggen.',tipRygg:'Kroppen i en rak linje, höfterna uppe. 2×20–30 s per sida. Stanna om det drar i ryggen.',targetRygg:'2×20–30 s per sida'},
  kb:{n:'Kettlebellswings',img:'kettlebellswings',type:'kg',sets:3,reps:15,kg:12,per:'',prog:false,fixed:true,bd:true,tip:'Kettlebell fast <b>12 kg</b>. Höftdrivet, rak rygg. Öka reps eller tempo i stället för vikt.'},
  enb:{n:'Enbensmarklyft',img:'enbensmarklyft',type:'kg',sets:3,reps:8,kg:15,per:'per ben',prog:true,bd:true,tip:'Höften bakåt med rak rygg. Hoppa över eller sänk vikten om det känns i ryggen.'},
  stax:{n:'Stående axelpress',img:'staende_axelpress',type:'kg',sets:3,reps:8,kg:17.5,per:'',prog:true,tip:'Spänn mage och säte, inget svank i ländryggen.'}
 };
 var SES={
- A:{n:'Pass A',day:'Måndag',dow:1,ex:['utat','bulg','lutb','chins','diag']},
+ A:{n:'Pass A',day:'Måndag',dow:1,ex:null},
  B:{n:'Pass B',day:'Onsdag',dow:3,ex:null},
  T:{n:'Torsdag · bonus',day:'Torsdag',dow:4,ex:[]}
 };
+var AR=['utat','vagg','armh','chins','sido'];
+var AO=['utat','bulg','lutb','chins','diag'];
 var BR=['utat','hoft','fagel','enar','sitt','dead','sido'];
 var BO=['utat','kb','enb','enar','stax','sido'];
 var ORDER=['A','B','T'];
@@ -280,8 +290,8 @@ function num(s){var v=parseFloat(String(s).replace(',','.'));return isNaN(v)?0:v
 
 /* ===== Pass och poster ===== */
 function variantNow(){return S.settings.rygg?'rygg':'ord'}
-function exList(key,variant){if(key==='B')return variant==='ord'?BO:BR;return SES[key].ex}
-function sesName(key,variant){if(key==='B')return 'Pass B · '+(variant==='ord'?'ordinarie':'ryggvänlig');return SES[key].n}
+function exList(key,variant){if(key==='A')return variant==='ord'?AO:AR;if(key==='B')return variant==='ord'?BO:BR;return SES[key].ex}
+function sesName(key,variant){if(key==='A'||key==='B')return 'Pass '+key+' · '+(variant==='ord'?'ordinarie':'ryggvänlig');return SES[key].n}
 function recs(){return S.sessions.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts})}
 function findRec(date,key){for(var i=0;i<S.sessions.length;i++){var r=S.sessions[i];if(r.date===date&&r.key===key)return r}return null}
 function lastSets(exId,excl){
@@ -295,7 +305,7 @@ function buildSets(exId,excl){
     out.push({kg:l?l.kg:(e.kg||0),reps:l?l.reps:e.reps,done:false})}
   return out}
 function newRec(date,key){
-  var v=key==='B'?variantNow():null;
+  var v=(key==='A'||key==='B')?variantNow():null;
   var r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),date:date,key:key,variant:v,ex:{},chk:{},pain:null,done:false,ts:Date.now()};
   (exList(key,v)||[]).forEach(function(id){r.ex[id]={id:id,backy:false,sets:buildSets(id,r)}});
   return r}
@@ -313,10 +323,29 @@ function suggest(x,rec){
   if(!e.prog||e.type!=='kg')return null;
   return {kg:Math.max.apply(null,last.sets.map(function(s){return s.kg}))+2.5}}
 
+
+/* ===== Inbyggd historik (slås ihop en gång per version, skriver inte över egna pass) ===== */
+var SEED_VER='h1';
+var SEED=window.__HISTORIK__||{version:'h1',sessions:[]};
+function mergeSeed(){
+  if((S.appliedSeed||[]).indexOf(SEED_VER)>=0)return;
+  var added=0;
+  (SEED.sessions||[]).forEach(function(r){
+    if(findRec(r.date,r.key))return;
+    var c=JSON.parse(JSON.stringify(r));
+    c.seed=SEED_VER;
+    S.sessions.push(c);added++
+  });
+  S.appliedSeed=(S.appliedSeed||[]).concat([SEED_VER]);
+  if(added||true)save();
+}
+
 /* ===== Vy-hjälpare ===== */
 function volume(r){var v=0;for(var k in r.ex)r.ex[k].sets.forEach(function(s){if(s.done&&EX[r.ex[k].id].type==='kg')v+=s.kg*s.reps});return Math.round(v)}
 function setsDone(r){var n=0,t=0;for(var k in r.ex){r.ex[k].sets.forEach(function(s){t++;if(s.done)n++})}return [n,t]}
-function metaTarget(e){var s=e.sets+'×'+e.reps+(e.type==='sec'?' s':'')+(e.per?' '+e.per:'');if(e.type==='kg'&&e.kg)s+=' · '+fmt(e.kg)+' kg';return s}
+function isRygg(rec){return rec&&rec.variant==='rygg'||(!rec||rec.variant==null)&&S.settings.rygg}
+function metaTarget(e,rec){if(isRygg(rec)&&e.targetRygg)return e.targetRygg;if(e.target)return e.target;var s=e.sets+'×'+e.reps+(e.type==='sec'?' s':'')+(e.per?' '+e.per:'');if(e.type==='kg'&&e.kg)s+=' · '+fmt(e.kg)+' kg';return s}
+function exTip(e,rec){return (isRygg(rec)&&e.tipRygg)?e.tipRygg:e.tip}
 function cur(){var h=(location.hash||'#oversikt').slice(1).split('/');return {r:h[0]||'oversikt',a:h[1],d:h[2]}}
 
 var R={};
@@ -347,7 +376,7 @@ R.oversikt=function(){
    +'<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div>'
    +'<p class="small" style="margin:0">'+fdateLong(ds)+' · 30 nov – 10 jan</p>'+cta+'</div>';
   h+='<div class="allergy">'+ic('siren')+'<div><b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
-  h+='<div class="card" style="padding:.8rem 1rem"><div style="display:flex;align-items:center;gap:10px"><span class="tile-i" style="color:var(--color-lime)">'+ic('heart-pulse')+'</span><div style="flex:1;min-width:0"><b style="font-size:.92rem">Ryggvänligt läge: '+(S.settings.rygg?'på':'av')+'</b><div class="small">'+(S.settings.rygg?'Pass B körs som ryggvänlig version (höftlyft, fågelhund, dead bug).':'Pass B körs som ordinarie (kettlebellswings, enbensmarklyft).')+'</div></div><button class="b s" id="togRygg" style="flex:0 0 auto;min-height:38px;padding:.3rem .8rem">'+(S.settings.rygg?'Stäng av':'Slå på')+'</button></div></div>';
+  h+='<div class="card" style="padding:.8rem 1rem"><div style="display:flex;align-items:center;gap:10px"><span class="tile-i" style="color:var(--color-lime)">'+ic('heart-pulse')+'</span><div style="flex:1;min-width:0"><b style="font-size:.92rem">Ryggvänligt läge: '+(S.settings.rygg?'på':'av')+'</b><div class="small">'+(S.settings.rygg?'Pass A och B körs som ryggvänliga versioner (väggsittning, armhävningar, höftlyft, fågelhund, dead bug).':'Pass A och B körs som ordinarie (bulgariska utfall, lutande hantelbänk, kettlebellswings, enbensmarklyft).')+'</div></div><button class="b s" id="togRygg" style="flex:0 0 auto;min-height:38px;padding:.3rem .8rem">'+(S.settings.rygg?'Stäng av':'Slå på')+'</button></div></div>';
   h+='<h2>Den här veckan</h2><div class="card hero" style="padding:.9rem 1rem"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:1.05rem">'+(inBlock?wlabel(wi):'Utanför blocket')+'</b><span class="small">'+nd+' av '+tg+' pass</span></div>'
    +'<div class="bar"><i style="width:'+Math.min(100,Math.round(nd/tg*100))+'%"></i></div>'
    +(wi===3||wi===4?'<div class="warn">'+ic('info')+'<div>Under v. 52–53 räcker två pass per vecka.</div></div>':'')
@@ -372,7 +401,7 @@ R.pass=function(){
     h+='<a class="card" style="display:block;text-decoration:none;color:inherit" href="#pass/'+k+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><h3 style="margin:0">'+ic(k==='T'?'activity':'dumbbell')+esc(name)+'</h3><div class="small">'+SES[k].day+(rec?(rec.done?' · klart idag':' · pågår'):'')+'</div></div><span style="color:var(--color-lime)">'+ic('chevron-right')+'</span></div>'
      +'<p class="small" style="margin:8px 0 0">'+(list?list.map(function(id){return EX[id].n}).join(' · '):(rygg?'Rask gång i brant lutning 6×1 min + 5 min rörlighet':'15–20 min intervaller på löpbandet + 5 min rörlighet'))+'</p></a>';
   });
-  if(rygg)h+='<p class="fine">Vill du köra ordinarie Pass B (kettlebellswings, enbensmarklyft, stående axelpress)? Stäng av ryggvänligt läge på översikten eller under Mer när ryggen är bra.</p>';
+  if(rygg)h+='<p class="fine">Vill du köra ordinarie pass A och B (bulgariska utfall, lutande hantelbänk, kettlebellswings, enbensmarklyft)? Stäng av ryggvänligt läge på översikten eller under Mer när ryggen är bra.</p>';
   return h};
 
 /* ---------- Ett pass ---------- */
@@ -410,9 +439,9 @@ function exCard(r,slot,i){
   var x=r.ex[slot],e=EX[x.id],sg=suggest(x,r),al=EX[slot]&&EX[slot].alt;
   var allDone=x.sets.every(function(s){return s.done});
   var h='<div class="card xc'+(allDone?' fin':'')+'" data-slot="'+slot+'"><div class="top"><h3><span class="num">'+(i+1)+'</span>'+esc(e.n)+'</h3></div>'
-   +'<div class="xmeta"><span>'+ic('target')+metaTarget(e)+'</span>'+(e.fixed?'<span>'+ic('info')+'fast vikt</span>':'')+'</div>'
+   +'<div class="xmeta"><span>'+ic('target')+metaTarget(e,r)+'</span>'+(e.fixed?'<span>'+ic('info')+'fast vikt</span>':'')+'</div>'
    +(e.img?'<img class="xphoto" loading="lazy" alt="'+esc(e.n)+'" src="img/'+e.img+'.webp">':'<div class="xnoimg">'+ic('dumbbell')+'</div>')
-   +'<p class="xtip">'+e.tip+'</p>';
+   +'<p class="xtip">'+exTip(e,r)+'</p>';
   if(sg){
     if(sg.no)h+='<div class="hint">'+ic('info')+'<div>'+sg.no+'</div></div>';
     else if(sg.kg)h+='<div class="hint up">'+ic('trending-up')+'<div>Alla reps satt senast: prova <b>'+fmt(sg.kg)+' kg</b></div><button class="b" data-use="'+slot+'" data-kg="'+sg.kg+'">Använd</button></div>';
@@ -477,13 +506,13 @@ R.historik=function(){
   h+='<div class="card">';
   l.forEach(function(r){
     var sd=setsDone(r),v=volume(r);
-    h+='<details class="hist"><summary><div class="hd"><b>'+fdateLong(r.date)+' · '+esc(sesName(r.key,r.variant))+'</b><div class="hr"><span class="tag'+(r.done?'':' w')+'">'+(r.done?'Klart':'Ej avslutat')+'</span>'
+    h+='<details class="hist"><summary><div class="hd"><b>'+fdateLong(r.date)+' · '+esc(sesName(r.key,r.variant))+'</b><div class="hr"><span class="tag'+(r.done?'':' w')+'">'+(r.done?'Klart':'Ej avslutat')+'</span>'+(r.planned?'<span class="tag w">Planerat, ej bekräftat</span>':'')+(r.block?'<span class="small">· block '+r.block+'</span>':'')
      +(r.key==='T'?'':'<span class="small">'+sd[0]+'/'+sd[1]+' set'+(v?' · '+v.toLocaleString('sv-SE')+' kg totalt':'')+'</span>')
      +(r.pain!==null?'<span class="small">· rygg '+r.pain+'/10</span>':'')+'</div></div></summary>';
     if(r.key==='T'){h+='<div class="ex">Intervaller: '+(r.chk.int?'ja':'nej')+' · Rörlighet: '+(r.chk.mob?'ja':'nej')+'</div>'}
     for(var k in r.ex){var x=r.ex[k],e=EX[x.id];
       var parts=x.sets.map(function(s){return (s.done?'':'(')+(e.type==='kg'?fmt(s.kg)+' kg × '+s.reps:s.reps+(e.type==='sec'?' s':' reps'))+(s.done?'':')')});
-      h+='<div class="ex"><b>'+esc(e.n)+'</b>'+(x.backy?' <span class="tag b">ryggen</span>':'')+'<br><span>'+parts.join(' · ')+'</span></div>'}
+      h+='<div class="ex"><b>'+esc(e.n)+'</b>'+(x.backy?' <span class="tag b">ryggen</span>':'')+(x.planned||(x.sets||[]).some(function(q){return q.planned})?' <span class="tag w">planerat</span>':'')+'<br><span>'+parts.join(' · ')+'</span></div>'} if(r.note)h+='<p class="small">'+esc(r.note)+'</p>';
     h+='<p style="margin:8px 0 0"><a class="b s" style="min-height:36px;padding:.3rem .8rem;font-size:.8rem" href="#pass/'+r.key+'/'+r.date+'">Öppna</a></p></details>'});
   h+='</div><p class="fine">Siffror inom parentes är set som inte bockades av.</p>';
   return h};
@@ -544,11 +573,11 @@ R.progress.after=function(){$$('[data-ex]').forEach(function(b){b.onclick=functi
 
 /* ---------- Mer ---------- */
 R.mer=function(){
-  var h='<h2>Inställningar</h2><div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>Ryggvänligt läge</b><div class="small">På: Pass B körs som ryggvänlig version. Av: ordinarie Pass B.</div></div><button class="b'+(S.settings.rygg?'':' s')+'" id="mRygg">'+(S.settings.rygg?'På':'Av')+'</button></div></div>';
+  var h='<h2>Inställningar</h2><div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>Ryggvänligt läge</b><div class="small">På: pass A och B körs som ryggvänliga versioner. Av: ordinarie pass.</div></div><button class="b'+(S.settings.rygg?'':' s')+'" id="mRygg">'+(S.settings.rygg?'På':'Av')+'</button></div></div>';
   h+='<h2>Backup</h2><div class="card"><p class="small" style="margin-top:0">Allt ligger bara i den här telefonen. Exportera en JSON-fil ibland och spara den i Filer eller iCloud. Senaste backup: <b>'+(S.lastBackup?fdateLong(S.lastBackup):'aldrig')+'</b>.</p>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="exp">'+ic('download')+'Exportera</button><button class="b s" id="imp">'+ic('upload')+'Importera</button></div><input type="file" id="impf" accept="application/json,.json" hidden>'
    +'<p class="small" id="impmsg" style="margin-bottom:0"></p></div>';
-  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
+  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Version</span><span class="v">v2 · 7 dec 2026</span></div><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
   h+='<div class="card"><h3>'+ic('info')+'Lägg på hemskärmen (iPhone)</h3><p class="small" style="margin:0">Öppna sidan i Safari, tryck på Dela och välj <b>Lägg till på hemskärmen</b>. Därefter fungerar appen även utan nät.</p></div>';
   h+='<div class="allergy">'+ic('siren')+'<div>Appen är ett stöd för träningen, inte medicinsk rådgivning. <b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
   h+='<h2>Rensa</h2><div class="card"><button class="b d" id="wipe">'+ic('trash')+'Radera all data i appen</button></div>';
@@ -592,6 +621,7 @@ window.addEventListener('hashchange',function(){window.scrollTo(0,0);render()});
 $('#logo').innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h19M5 7v10M8 5v14M16 5v14M19 7v10"/></svg>';
 $('#back').innerHTML=ic('chevron-left');
 $('#back').onclick=function(){history.length>1?history.back():(location.hash='#pass')};
+mergeSeed();
 render();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
