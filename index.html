@@ -376,11 +376,12 @@ R.pass=function(){
   return h};
 
 /* ---------- Ett pass ---------- */
-function workoutRec(){var c=cur(),date=c.d||ymd(today());return getRec(date,c.a,true)}
+var curRec=null;
+function workoutRec(){var c=cur(),date=c.d||ymd(today());curRec=findRec(date,c.a)||newRec(date,c.a);return curRec}
+function commit(r){if(S.sessions.indexOf(r)<0)S.sessions.push(r);save()}
 R.pas=function(){
   var c=cur();if(!SES[c.a])return '<div class="card"><p>Okänt pass.</p></div>';
-  var r=workoutRec();
-  return renderWorkout(r)};
+  return renderWorkout(workoutRec())};
 function renderWorkout(r){
   var key=r.key,h='';
   var sd=setsDone(r);
@@ -434,26 +435,26 @@ function painCard(r){
   h+='</div><div class="painscale"><span>ingen</span><span>värsta</span></div></div>';
   return h}
 R.pas.after=function(){
-  var r=workoutRec(),v=$('#view');
-  $('#pdate').onchange=function(){var nv=this.value;if(!nv)return;if(nv!==r.date&&findRec(nv,r.key)){toast('Det finns redan ett '+SES[r.key].n+' den dagen');this.value=r.date;return}r.date=nv;save();location.hash='#pass/'+r.key+'/'+nv};
+  var r=curRec,v=$('#view');
+  $('#pdate').onchange=function(){var nv=this.value;if(!nv)return;if(nv!==r.date&&findRec(nv,r.key)&&findRec(nv,r.key)!==r){toast('Det finns redan ett '+SES[r.key].n+' den dagen');this.value=r.date;return}r.date=nv;if(S.sessions.indexOf(r)>-1)save();location.hash='#pass/'+r.key+'/'+nv};
   v.oninput=function(e){
     var el=e.target,row=el.closest&&el.closest('.srow');if(!row)return;
     var s=r.ex[row.dataset.slot].sets[+row.dataset.s];
-    if(el.classList.contains('kg'))s.kg=num(el.value);else if(el.classList.contains('rp'))s.reps=Math.round(num(el.value));save()};
-  v.onchange=function(e){var el=e.target;if(el.dataset&&el.dataset.chk){r.chk[el.dataset.chk]=el.checked;el.closest('label').classList.toggle('done',el.checked);save()}};
+    if(el.classList.contains('kg'))s.kg=num(el.value);else if(el.classList.contains('rp'))s.reps=Math.round(num(el.value));commit(r)};
+  v.onchange=function(e){var el=e.target;if(el.dataset&&el.dataset.chk){r.chk[el.dataset.chk]=el.checked;el.closest('label').classList.toggle('done',el.checked);commit(r)}};
   v.onclick=function(e){
     var t=e.target.closest('button');if(!t)return;
     if(t.classList.contains('sck')){var row=t.closest('.srow'),s=r.ex[row.dataset.slot].sets[+row.dataset.s];s.done=!s.done;
-      row.classList.toggle('done',s.done);t.setAttribute('aria-pressed',s.done);save();
+      row.classList.toggle('done',s.done);t.setAttribute('aria-pressed',s.done);commit(r);
       var sd=setsDone(r);$('#sdone').textContent=sd[0];$('#pfill').style.width=Math.round(sd[0]/sd[1]*100)+'%';
       var card=row.closest('.xc');card.classList.toggle('fin',r.ex[row.dataset.slot].sets.every(function(q){return q.done}));
       if(s.done&&sd[0]<sd[1])restStart();else if(!s.done)restStop();return}
-    if(t.dataset.p!==undefined){var p=+t.dataset.p;r.pain=r.pain===p?null:p;save();$$('#pain button').forEach(function(b){var q=+b.dataset.p;b.className=r.pain===q?'on'+(q>=7?' vhi':q>=4?' hi':''):''});return}
-    if(t.dataset.use){var x=r.ex[t.dataset.use],kg=num(t.dataset.kg);x.sets.forEach(function(s){if(!s.done)s.kg=kg});save();render();toast('Vikt satt till '+fmt(kg)+' kg');return}
-    if(t.dataset.usereps){var x2=r.ex[t.dataset.usereps],rp=+t.dataset.reps;x2.sets.forEach(function(s){if(!s.done)s.reps=rp});save();render();return}
-    if(t.dataset.backy){var x3=r.ex[t.dataset.backy];x3.backy=!x3.backy;save();render();return}
-    if(t.dataset.alt){var slot=t.dataset.alt,x4=r.ex[slot];var to=x4.id==='armh'?slot:EX[slot].alt;x4.id=to;x4.sets=buildSets(to,r);save();render();return}
-    if(t.id==='finish'){r.done=true;r.doneAt=Date.now();save();restStop();toast('Bra jobbat! Passet är sparat');location.hash='#oversikt';return}
+    if(t.dataset.p!==undefined){var p=+t.dataset.p;r.pain=r.pain===p?null:p;commit(r);$$('#pain button').forEach(function(b){var q=+b.dataset.p;b.className=r.pain===q?'on'+(q>=7?' vhi':q>=4?' hi':''):''});return}
+    if(t.dataset.use){var x=r.ex[t.dataset.use],kg=num(t.dataset.kg);x.sets.forEach(function(s){if(!s.done)s.kg=kg});commit(r);render();toast('Vikt satt till '+fmt(kg)+' kg');return}
+    if(t.dataset.usereps){var x2=r.ex[t.dataset.usereps],rp=+t.dataset.reps;x2.sets.forEach(function(s){if(!s.done)s.reps=rp});commit(r);render();return}
+    if(t.dataset.backy){var x3=r.ex[t.dataset.backy];x3.backy=!x3.backy;commit(r);render();return}
+    if(t.dataset.alt){var slot=t.dataset.alt,x4=r.ex[slot];var to=x4.id==='armh'?slot:EX[slot].alt;x4.id=to;x4.sets=buildSets(to,r);commit(r);render();return}
+    if(t.id==='finish'){r.done=true;r.doneAt=Date.now();commit(r);restStop();toast('Bra jobbat! Passet är sparat');location.hash='#oversikt';return}
     if(t.id==='reopen'){r.done=false;save();render();return}
     if(t.id==='delrec'){if(confirm('Ta bort det här passet och dess loggade värden?')){S.sessions=S.sessions.filter(function(q){return q!==r});save();restStop();location.hash='#pass'}return}
   }};
