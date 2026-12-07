@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Träning">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Träning · Block 2</title>
+<style>
+:root{
+  --color-bg:#3a4150;--color-bg-2:#323844;--color-surface:#16181d;--color-surface-2:#1c1f26;
+  --color-panel-border:#2a2e36;--color-text:#f2f4f7;--color-muted:#8b919c;--color-label:#9aa0aa;
+  --color-lime:#c5f06a;--color-teal:#1fd1b0;--color-teal-dim:#127f78;--color-violet:#9b8cff;
+  --color-orange:#f7931a;--color-amber:#f5c542;--color-red:#ef5b5b;--color-ink:#14160f;
+  --font-display:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --radius:16px;--radius-sm:10px;--border:1px solid rgba(255,255,255,.08);--shadow:0 10px 28px rgba(0,0,0,.28);
+  --hatch:repeating-linear-gradient(-45deg,transparent 0 3px,rgba(255,255,255,.07) 3px 5px);
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--color-bg);color:var(--color-text);font-family:var(--font-display);font-weight:500;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;color-scheme:dark}
+body{padding-left:var(--sal);padding-right:var(--sar);background:radial-gradient(ellipse at 10% -10%,#4a5263 0%,transparent 42%),linear-gradient(180deg,var(--color-bg-2),var(--color-bg) 55%);min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:rgba(50,56,68,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:var(--border);padding:calc(var(--sat) + 6px) 12px 6px;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--color-text)}
+.brand{display:flex;align-items:center;gap:.7rem;flex:1;min-width:0}
+.logo-mark{width:28px;height:28px;border-radius:8px;flex:0 0 28px;background:var(--color-surface);border:var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--color-lime)}
+.logo-text{font-size:.95rem;font-weight:600;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{width:28px;height:28px;border-radius:8px;border:var(--border);background:var(--color-surface-2);color:var(--color-text);cursor:pointer;padding:0;flex:0 0 32px;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+header #back{flex:0 0 auto;width:auto;min-width:32px;padding:0 10px;font-size:18px}
+header button[hidden]{display:none !important}
+main{padding:10px 12px calc(88px + var(--sab));max-width:640px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--color-surface);border-top:var(--border);display:flex;gap:4px;padding:8px 8px calc(8px + var(--sab));padding-left:calc(8px + var(--sal));padding-right:calc(8px + var(--sar));box-shadow:0 -8px 24px rgba(0,0,0,.2)}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--color-muted);font-size:.68rem;font-weight:500;letter-spacing:.01em;padding:6px 2px;border-radius:999px;border:var(--border);background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center}
+nav a.on{color:var(--color-ink);background:var(--color-lime);border-color:transparent;font-weight:600}
+h2{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--color-label);margin:22px 4px 8px;font-weight:500}
+h2:first-child{margin-top:4px}
+.card,.tile{background:var(--color-surface);border:var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.05rem 1rem 1rem;margin:0 0 10px;color:var(--color-text)}
+.card h3{margin:0 0 8px;font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+.card p{margin:6px 0}
+.hero{padding:1.15rem 1.1rem 1.1rem}
+.hero .eyebrow{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--color-muted);font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}
+.hero .eyebrow b{color:var(--color-lime);font-weight:600;letter-spacing:.04em}
+.hero .big{font-size:1.55rem;font-weight:500;letter-spacing:-.03em;line-height:1.15;margin:.3rem 0 .15rem}
+.hero .sub{color:var(--color-muted);font-size:.8rem;font-weight:400;margin:0}
+.cd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.9rem}
+.cd a{background:var(--color-surface-2);border:var(--border);border-radius:var(--radius);text-align:left;padding:.7rem .75rem .75rem;text-decoration:none;color:var(--color-text);display:block}
+.cd a.today{outline:2px solid var(--color-lime);outline-offset:2px}
+.cd b{display:flex;align-items:center;justify-content:space-between;font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+.cd span{font-size:.68rem;color:var(--color-label);font-weight:500}
+.cd a.ok b .ic{color:var(--color-lime)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:12px}
+.tile{margin:0;text-decoration:none;display:flex;flex-direction:column;gap:2px;min-height:64px;padding:.7rem .85rem}
+.tile b{font-size:.92rem;font-weight:600;letter-spacing:-.01em}.tile small{color:var(--color-muted);font-size:.72rem;font-weight:400}
+.tile .i{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:var(--color-surface-2);border:var(--border);color:var(--color-lime);font-size:19px;margin-bottom:6px}
+.ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+nav a .i{display:inline-flex;font-size:19px;line-height:1}
+header button .ic{width:17px;height:17px}
+button .ic,a.b .ic{margin-right:6px}
+button.b .ic:only-child,button .ic:only-child{margin-right:0}
+h2 .ic{margin-right:6px;color:var(--color-lime)}
+.card h3 .ic{margin-right:8px;color:var(--color-lime);vertical-align:-.22em}
+.small{font-size:.78rem;color:var(--color-muted);font-weight:400}
+.fine{font-size:.72rem;color:var(--color-muted);margin:14px 4px;font-weight:400}
+.tag{display:inline-block;border-radius:999px;padding:.15rem .5rem;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:rgba(197,240,106,.12);color:var(--color-lime)}
+.tag.w{background:rgba(245,197,66,.12);color:var(--color-amber)}
+.tag.b{background:rgba(239,91,91,.12);color:var(--color-red)}
+.warn,.allergy{border-left:3px solid var(--color-amber);background:var(--color-surface-2);border-radius:var(--radius-sm);padding:8px 10px;font-size:.78rem;margin:8px 0;font-weight:400;display:flex;gap:8px;align-items:flex-start}
+.warn .ic{color:var(--color-amber);margin-top:2px}
+.allergy{border-left-color:var(--color-red)}.allergy .ic{color:var(--color-red);margin-top:2px}
+.allergy a{color:var(--color-text);font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--color-surface-2);overflow:hidden;margin-top:8px;border:var(--border)}
+.bar i{display:block;height:100%;background:var(--color-lime);background-image:var(--hatch);border-radius:99px}
+.pbar{position:relative;height:4px;border-radius:999px;background:rgba(255,255,255,.08);margin:10px 0 6px;overflow:hidden}
+.pbar .pfill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--color-teal),var(--color-lime));transition:width .6s ease}
+button.b,a.b{display:inline-flex;align-items:center;justify-content:center;background:var(--color-lime);color:var(--color-ink);border:0;border-radius:11px;padding:.6rem .85rem;font:inherit;font-weight:600;font-size:.88rem;text-decoration:none;min-height:44px;cursor:pointer}
+button.b.s,a.b.s{background:var(--color-surface-2);color:var(--color-text);border:var(--border)}
+button.b.d{background:rgba(239,91,91,.14);color:var(--color-red);border:1px solid rgba(239,91,91,.35)}
+button.b.full,a.b.full{width:100%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:var(--border);background:var(--color-surface);color:var(--color-muted);border-radius:999px;padding:7px 13px;font:inherit;font-size:.78rem;font-weight:500;min-height:36px;cursor:pointer}
+.chip.on{background:var(--color-lime);color:var(--color-ink);border-color:transparent;font-weight:600}
+input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--color-text);background:var(--color-surface-2);border:var(--border);border-radius:12px;padding:.55rem .75rem}
+input:focus,textarea:focus{outline:none;border-color:rgba(197,240,106,.4)}
+textarea{min-height:70px;resize:vertical}
+details{border-top:var(--border);padding:8px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--color-muted);border-bottom:1.5px solid var(--color-muted);transform:rotate(45deg);margin-right:4px}
+details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:var(--border)}
+.row:first-of-type{border-top:0}
+.row .k{color:var(--color-muted);flex:0 0 38%;font-weight:400;font-size:.88rem}
+.row .v{flex:1;text-align:right;word-break:break-word;font-weight:500}
+.pill{display:inline-block;background:var(--color-surface-2);border:var(--border);border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font-size:.78rem}
+/* pass */
+.xc{padding:.85rem .85rem .8rem}
+.xc .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.xc h3{margin:0;font-size:1rem;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;border-radius:999px;font-size:.68rem;font-weight:700;background:var(--color-lime);color:var(--color-ink)}
+.xc.fin .num{background:var(--color-teal-dim);color:#fff}
+.xmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.xmeta span{display:inline-flex;align-items:center;gap:5px;background:var(--color-surface-2);border:var(--border);border-radius:999px;padding:3px 10px;font-size:.72rem;color:var(--color-text);font-weight:500}
+.xmeta .ic{color:var(--color-teal);width:13px;height:13px}
+.xphoto{display:block;width:100%;aspect-ratio:720/434;object-fit:cover;border-radius:12px;background:#fcfcfa;margin:10px 0 4px}
+.xnoimg{display:flex;align-items:center;justify-content:center;aspect-ratio:720/260;border-radius:12px;background:var(--color-surface-2);border:var(--border);color:var(--color-lime);margin:10px 0 4px}
+.xnoimg .ic{width:46px;height:46px;stroke-width:1.3}
+.xtip{font-size:.8rem;color:var(--color-muted);font-weight:400;margin:6px 0}
+.xtip b{color:var(--color-text);font-weight:600}
+.srow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:var(--border)}
+.srow:first-of-type{border-top:0}
+.sck{width:42px;height:42px;border-radius:12px;border:var(--border);background:var(--color-surface-2);color:transparent;flex:0 0 42px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.sck .ic{width:20px;height:20px;margin:0;stroke-width:2.4}
+.srow.done .sck{background:var(--color-lime);color:var(--color-ink);border-color:transparent}
+.sn{width:14px;flex:0 0 14px;text-align:center;color:var(--color-muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+.sf{display:flex;align-items:center;gap:5px;color:var(--color-muted);font-size:.72rem;font-weight:500}
+.sf input{width:68px;text-align:center;padding:.5rem .3rem;font-variant-numeric:tabular-nums}
+.sf.r input{width:56px}
+.sx{color:var(--color-muted);font-size:.9rem}
+.srow.done input{color:var(--color-lime)}
+.hint{display:flex;gap:8px;align-items:flex-start;color:var(--color-muted);font-size:.78rem;font-weight:400;margin:6px 0}
+.hint .ic{color:var(--color-teal);margin-top:2px}
+.hint.up{background:rgba(197,240,106,.08);border:1px solid rgba(197,240,106,.25);border-radius:var(--radius-sm);padding:6px 8px;color:var(--color-text);align-items:center}
+.hint.up .ic{color:var(--color-lime);margin-top:0}
+.hint.up button{margin-left:auto;min-height:32px;padding:.2rem .7rem;font-size:.78rem}
+.xacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.xacts .chip{min-height:32px;padding:4px 11px;font-size:.72rem}
+.pain{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:8px 0 4px}
+.pain button{height:38px;border-radius:9px;border:var(--border);background:var(--color-surface-2);color:var(--color-muted);font:inherit;font-weight:600;font-size:.82rem;padding:0;cursor:pointer}
+.pain button.on{background:var(--color-lime);color:var(--color-ink);border-color:transparent}
+.pain button.on.hi{background:var(--color-orange)}
+.pain button.on.vhi{background:var(--color-red);color:#fff}
+.painscale{display:flex;justify-content:space-between;font-size:.68rem;color:var(--color-muted);font-weight:400}
+label.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-top:var(--border);min-height:44px;font-size:.88rem}
+label.chk:first-of-type{border-top:0}
+label.chk input{width:22px;height:22px;margin:0;accent-color:var(--color-lime);flex:0 0 auto}
+label.chk.done span{text-decoration:line-through;color:var(--color-muted)}
+.sticky-sum{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--color-muted);font-weight:500}
+.sticky-sum b{color:var(--color-text)}
+.hist summary{align-items:flex-start;padding:2px 0}
+.hist .hd{display:flex;flex-direction:column;gap:2px}
+.hist .hd b{font-weight:600}
+.hist .hr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hist .ex{padding:6px 0;border-top:var(--border);font-size:.84rem}
+.hist .ex span{color:var(--color-muted);font-weight:400}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:#8b919c;font-size:10px;font-family:inherit}
+.chart .ln{stroke:var(--color-lime);fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .gl{stroke:rgba(255,255,255,.08);stroke-width:1}
+.chart .tg{stroke:var(--color-amber);stroke-width:1.2;stroke-dasharray:4 4}
+.chart circle{fill:var(--color-lime);stroke:#16181d;stroke-width:2}
+.chart rect.bb{fill:var(--color-lime)}
+.chart rect.bb.cur{fill:var(--color-teal)}
+.wk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:var(--border)}
+.wk:first-of-type{border-top:0}
+.wk.cur b{color:var(--color-lime)}
+.wk b{font-weight:600}
+.wk .dots{display:flex;gap:6px}
+.wk .dots i{font-style:normal;width:28px;height:28px;border-radius:9px;border:var(--border);background:var(--color-surface-2);color:var(--color-muted);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+.wk .dots i.on{background:var(--color-lime);color:var(--color-ink);border-color:transparent}
+.wk .n{font-size:.78rem;color:var(--color-muted);font-variant-numeric:tabular-nums}
+#rest{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--sab));z-index:40;max-width:616px;margin:0 auto;background:var(--color-surface);border:1px solid rgba(197,240,106,.4);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:8px 10px;display:flex;align-items:center;gap:10px}
+#rest[hidden]{display:none}
+#rest .t{font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:56px}
+#rest .l{font-size:.72rem;color:var(--color-muted);font-weight:500;flex:1}
+#rest.end{border-color:var(--color-lime);background:#1d2a12}
+#rest button{min-height:36px;padding:.3rem .7rem;font-size:.78rem}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);background:var(--color-lime);color:var(--color-ink);font-weight:600;font-size:.84rem;padding:9px 16px;border-radius:999px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90%;text-align:center}
+#toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.pbar .pfill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" hidden aria-label="Tillbaka"></button>
+  <div class="brand">
+    <span class="logo-mark" aria-hidden="true" id="logo"></span>
+    <div><div class="logo-text" id="title">Träning</div></div>
+  </div>
+</header>
+<main id="view"></main>
+<div id="rest" hidden></div>
+<div id="toast" hidden></div>
+<nav id="nav"></nav>
+<script>
+(function(){
+'use strict';
+/* Ikoner: Lucide (ISC-licens), https://lucide.dev */
+var ICONS={
+"dumbbell":'<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>',
+"home":'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+"trending-up":'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+"history":'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+"menu":'<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+"check":'<path d="M20 6 9 17l-5-5"/>',
+"circle-check":'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+"heart-pulse":'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+"activity":'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+"download":'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+"upload":'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+"timer":'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+"chevron-left":'<path d="m15 18-6-6 6-6"/>',
+"chevron-right":'<path d="m9 18 6-6-6-6"/>',
+"info":'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+"phone":'<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+"trash":'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+"calendar-days":'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+"play":'<polygon points="6 3 20 12 6 21 6 3"/>',
+"repeat":'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+"sliders":'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+"siren":'<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>',
+"target":'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'
+};
+function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ===== Plan: Block 2, v. 49 (30 nov 2026) – v. 1 (10 jan 2027) ===== */
+var START=new Date(2026,10,30), WEEKS=['v. 49','v. 50','v. 51','v. 52','v. 53','v. 1'];
+var PROG_FROM=2; /* index 2 = v. 51 */
+var REST_S=60;
+var EX={
+ utat:{n:'Utåtrotation',img:'utatrotation',type:'kg',sets:2,reps:12,kg:12.5,per:'per arm',prog:true,tip:'Armbåge mot sidan, lugnt och kontrollerat. Lätt vikt, rotera ut från magen.'},
+ bulg:{n:'Bulgariska utfall',img:'bulgariska_utfall',type:'kg',sets:3,reps:8,kg:0,per:'per ben',prog:true,tip:'<b>Lätt:</b> kroppsvikt eller 7,5 kg per hand. Rak överkropp, bakre foten på bänken.'},
+ lutb:{n:'Lutande hantelbänk',img:'lutande_hantelbank',type:'kg',sets:3,reps:10,kg:17.5,per:'',prog:true,alt:'armh',tip:'Alternativ: armhävningar 3×12 (byt med knappen nedan).'},
+ armh:{n:'Armhävningar',img:null,type:'reps',sets:3,reps:12,per:'',prog:false,tip:'Rak kropp från huvud till häl. Gå gärna på knä om formen släpper.'},
+ chins:{n:'Chins',img:'chins',type:'reps',sets:3,reps:7,per:'7+ reps',prog:false,tip:'Så många rena reps som möjligt, minst 7. Sänk dig kontrollerat.'},
+ diag:{n:'Diagonal vedhuggning',img:'diagonal_vedhuggning',type:'kg',sets:3,reps:10,kg:5,per:'per sida',prog:true,bd:true,tip:'<b>5–7,5 kg, långsamt.</b> Rotera från höfter och bröstrygg, inte från ländryggen.'},
+ hoft:{n:'Höftlyft',img:'hoftlyft',type:'kg',sets:3,reps:12,kg:0,per:'',prog:true,tip:'Kroppsvikt. Lägg en hantel på höften om det känns bra. Pressa upp med säte, inte ländrygg.'},
+ fagel:{n:'Fågelhund',img:'fagelhund',type:'reps',sets:3,reps:8,per:'per sida',prog:false,tip:'Raka linjer, bålen stilla. Sträck motsatt arm och ben, 2 sek i toppläget.'},
+ enar:{n:'Enarmsrodd på bänk',img:'enarmsrodd_bank',type:'kg',sets:3,reps:10,kg:15,per:'per arm',prog:true,tip:'Plan rygg, dra armbågen mot höften. Ingen rotation i överkroppen.'},
+ sitt:{n:'Sittande axelpress med ryggstöd',img:'axelpress',type:'kg',sets:3,reps:8,kg:15,per:'',prog:true,tip:'Luta ryggen mot ryggstödet hela vägen. Pressa rakt upp, bred hållning.'},
+ dead:{n:'Dead bug',img:'dead_bug',type:'reps',sets:3,reps:8,per:'per sida',prog:false,tip:'Ländryggen pressad mot golvet. Sänk motsatt arm och ben långsamt.'},
+ sido:{n:'Sidoplanka',img:'sidoplanka',type:'sec',sets:2,reps:30,per:'per sida',prog:false,tip:'Kroppen i en rak linje, höfterna uppe. Stanna om det drar i ryggen.'},
+ kb:{n:'Kettlebellswings',img:'kettlebellswings',type:'kg',sets:3,reps:15,kg:12,per:'',prog:false,fixed:true,bd:true,tip:'Kettlebell fast <b>12 kg</b>. Höftdrivet, rak rygg. Öka reps eller tempo i stället för vikt.'},
+ enb:{n:'Enbensmarklyft',img:'enbensmarklyft',type:'kg',sets:3,reps:8,kg:15,per:'per ben',prog:true,bd:true,tip:'Höften bakåt med rak rygg. Hoppa över eller sänk vikten om det känns i ryggen.'},
+ stax:{n:'Stående axelpress',img:'staende_axelpress',type:'kg',sets:3,reps:8,kg:17.5,per:'',prog:true,tip:'Spänn mage och säte, inget svank i ländryggen.'}
+};
+var SES={
+ A:{n:'Pass A',day:'Måndag',dow:1,ex:['utat','bulg','lutb','chins','diag']},
+ B:{n:'Pass B',day:'Onsdag',dow:3,ex:null},
+ T:{n:'Torsdag · bonus',day:'Torsdag',dow:4,ex:[]}
+};
+var BR=['utat','hoft','fagel','enar','sitt','dead','sido'];
+var BO=['utat','kb','enb','enar','stax','sido'];
+var ORDER=['A','B','T'];
+var DOW_KEY={1:'A',3:'B',4:'T'};
+var DAYS=['söndag','måndag','tisdag','onsdag','torsdag','fredag','lördag'];
+var MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+
+/* ===== Lagring (localStorage) ===== */
+var KEY='traning-v1';
+var S=load();
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sessions){s.settings=s.settings||{rygg:true};return s}}catch(e){}return {v:1,settings:{rygg:true},sessions:[],lastBackup:null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kunde inte spara')}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+/* ===== Datum ===== */
+function p2(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function pd(s){var a=s.split('-');return new Date(+a[0],a[1]-1,+a[2])}
+function today(){var q=/[?&]idag=(\d{4}-\d{2}-\d{2})/.exec(location.search);return q?pd(q[1]):new Date()}
+function dayNum(d){return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function weekIdx(d){return Math.floor((dayNum(d)-dayNum(START))/7)}
+function weekTarget(i){return (i===3||i===4)?2:3}
+function fdate(s){var d=pd(s);return DAYS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()]}
+function fdateLong(s){var d=pd(s);return DAYS[d.getDay()][0].toUpperCase()+DAYS[d.getDay()].slice(1)+' '+d.getDate()+' '+MON[d.getMonth()]}
+function wlabel(i){return i>=0&&i<6?WEEKS[i]:(i<0?'före blocket':'efter blocket')}
+function fmt(n){return String(n).replace('.',',')}
+function num(s){var v=parseFloat(String(s).replace(',','.'));return isNaN(v)?0:v}
+
+/* ===== Pass och poster ===== */
+function variantNow(){return S.settings.rygg?'rygg':'ord'}
+function exList(key,variant){if(key==='B')return variant==='ord'?BO:BR;return SES[key].ex}
+function sesName(key,variant){if(key==='B')return 'Pass B · '+(variant==='ord'?'ordinarie':'ryggvänlig');return SES[key].n}
+function recs(){return S.sessions.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts})}
+function findRec(date,key){for(var i=0;i<S.sessions.length;i++){var r=S.sessions[i];if(r.date===date&&r.key===key)return r}return null}
+function lastSets(exId,excl){
+  var l=recs().reverse();
+  for(var i=0;i<l.length;i++){var r=l[i];if(r===excl)continue;
+    for(var k in r.ex){var x=r.ex[k];if(x.id===exId){var d=x.sets.filter(function(s){return s.done});if(d.length)return {sets:d,rec:r,slot:x}}}}
+  return null}
+function buildSets(exId,excl){
+  var e=EX[exId],last=lastSets(exId,excl),out=[];
+  for(var i=0;i<e.sets;i++){var l=last&&(last.sets[i]||last.sets[last.sets.length-1]);
+    out.push({kg:l?l.kg:(e.kg||0),reps:l?l.reps:e.reps,done:false})}
+  return out}
+function newRec(date,key){
+  var v=key==='B'?variantNow():null;
+  var r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),date:date,key:key,variant:v,ex:{},chk:{},pain:null,done:false,ts:Date.now()};
+  (exList(key,v)||[]).forEach(function(id){r.ex[id]={id:id,backy:false,sets:buildSets(id,r)}});
+  return r}
+function getRec(date,key,create){var r=findRec(date,key);if(!r&&create){r=newRec(date,key);S.sessions.push(r);save()}return r}
+function weekRecs(i,doneOnly){return S.sessions.filter(function(r){return weekIdx(pd(r.date))===i&&(!doneOnly||r.done)})}
+function topKg(x){var m=0;x.sets.forEach(function(s){if(s.done&&s.kg>m)m=s.kg});return m}
+function suggest(x,rec){
+  var e=EX[x.id];
+  if(weekIdx(pd(rec.date))<PROG_FROM)return null;
+  var last=lastSets(x.id,rec);if(!last)return null;
+  var ok=last.sets.length>=e.sets&&last.sets.every(function(s){return s.reps>=e.reps});
+  if(!ok)return null;
+  if(x.backy||(e.bd&&S.settings.rygg))return {no:'Ingen ökning här nu – '+(x.backy?'markerad som känns i ryggen':'ryggvänligt läge')};
+  if(e.fixed)return {reps:last.sets[0].reps+2};
+  if(!e.prog||e.type!=='kg')return null;
+  return {kg:Math.max.apply(null,last.sets.map(function(s){return s.kg}))+2.5}}
+
+/* ===== Vy-hjälpare ===== */
+function volume(r){var v=0;for(var k in r.ex)r.ex[k].sets.forEach(function(s){if(s.done&&EX[r.ex[k].id].type==='kg')v+=s.kg*s.reps});return Math.round(v)}
+function setsDone(r){var n=0,t=0;for(var k in r.ex){r.ex[k].sets.forEach(function(s){t++;if(s.done)n++})}return [n,t]}
+function metaTarget(e){var s=e.sets+'×'+e.reps+(e.type==='sec'?' s':'')+(e.per?' '+e.per:'');if(e.type==='kg'&&e.kg)s+=' · '+fmt(e.kg)+' kg';return s}
+function cur(){var h=(location.hash||'#oversikt').slice(1).split('/');return {r:h[0]||'oversikt',a:h[1],d:h[2]}}
+
+var R={};
+var ROUTES={
+ oversikt:{t:'Översikt',icon:'home'},pass:{t:'Pass',icon:'dumbbell'},progress:{t:'Progress',icon:'trending-up'},
+ historik:{t:'Historik',icon:'history'},mer:{t:'Mer',icon:'menu'}
+};
+var MAIN=['oversikt','pass','progress','historik','mer'];
+
+/* ---------- Översikt ---------- */
+R.oversikt=function(){
+  var t=today(),ds=ymd(t),wi=weekIdx(t),inBlock=wi>=0&&wi<6;
+  var key=DOW_KEY[t.getDay()];
+  var wr=inBlock?weekRecs(wi,true):[];
+  var done={};weekRecs(wi,true).forEach(function(r){done[r.key]=true});
+  var nd=Object.keys(done).length, tg=inBlock?weekTarget(wi):3;
+  var h='';
+  var dayN=dayNum(t)-dayNum(START)+1, pct=Math.max(0,Math.min(100,Math.round(dayN/42*100)));
+  var big,sub,cta='';
+  if(key){var rec0=findRec(ds,key);big=sesName(key,rec0&&rec0.variant||(key==='B'?variantNow():null));
+    var ex=exList(key,rec0&&rec0.variant||(key==='B'?variantNow():null));
+    sub=key==='T'?'Intervaller och rörlighet · 20–25 min':ex.length+' övningar · max 30 min · '+REST_S+' s vila';
+    cta='<a class="b full" style="margin-top:12px" href="#pass/'+key+'">'+ic('play')+(rec0&&rec0.done?'Öppna dagens pass (klart)':rec0?'Fortsätt passet':'Starta passet')+'</a>'}
+  else{var nx=nextKey(t);big='Vilodag';sub='Nästa pass: '+sesName(nx.key,nx.key==='B'?variantNow():null)+' · '+DAYS[nx.d.getDay()]+' '+nx.d.getDate()+' '+MON[nx.d.getMonth()];
+    cta='<a class="b full s" style="margin-top:12px" href="#pass">'+ic('dumbbell')+'Välj ändå ett pass</a>'}
+  h+='<div class="card hero"><p class="eyebrow"><span>Block 2 · '+(inBlock?wlabel(wi):wlabel(wi))+'</span><b>'+(dayN>=1&&dayN<=42?'Dag '+dayN+' av 42':dayN<1?'Startar 30 nov':'Blocket klart')+'</b></p>'
+   +'<div class="big">'+esc(big)+'</div><p class="sub">'+esc(sub)+'</p>'
+   +'<div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div>'
+   +'<p class="small" style="margin:0">'+fdateLong(ds)+' · 30 nov – 10 jan</p>'+cta+'</div>';
+  h+='<div class="allergy">'+ic('siren')+'<div><b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
+  h+='<div class="card" style="padding:.8rem 1rem"><div style="display:flex;align-items:center;gap:10px"><span class="tile-i" style="color:var(--color-lime)">'+ic('heart-pulse')+'</span><div style="flex:1;min-width:0"><b style="font-size:.92rem">Ryggvänligt läge: '+(S.settings.rygg?'på':'av')+'</b><div class="small">'+(S.settings.rygg?'Pass B körs som ryggvänlig version (höftlyft, fågelhund, dead bug).':'Pass B körs som ordinarie (kettlebellswings, enbensmarklyft).')+'</div></div><button class="b s" id="togRygg" style="flex:0 0 auto;min-height:38px;padding:.3rem .8rem">'+(S.settings.rygg?'Stäng av':'Slå på')+'</button></div></div>';
+  h+='<h2>Den här veckan</h2><div class="card hero" style="padding:.9rem 1rem"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:1.05rem">'+(inBlock?wlabel(wi):'Utanför blocket')+'</b><span class="small">'+nd+' av '+tg+' pass</span></div>'
+   +'<div class="bar"><i style="width:'+Math.min(100,Math.round(nd/tg*100))+'%"></i></div>'
+   +(wi===3||wi===4?'<div class="warn">'+ic('info')+'<div>Under v. 52–53 räcker två pass per vecka.</div></div>':'')
+   +(wi>=PROG_FROM&&wi<6?'<div class="warn">'+ic('info')+'<div>Från v. 51: +2,5 kg när alla reps sitter, men inte på övningar som känns i ryggen. Kettlebell fast 12 kg – öka reps.</div></div>':'')
+   +'<div class="cd">'+ORDER.map(function(k){var d=done[k],isT=k===key&&!d;return '<a href="#pass/'+k+'" class="'+(d?'ok ':'')+(isT?'today':'')+'"><b>'+(k==='T'?'Tors':k==='A'?'Mån':'Ons')+(d?ic('circle-check'):'')+'</b><span>'+(k==='B'?'Pass B':k==='A'?'Pass A':'Bonus')+'</span></a>'}).join('')+'</div></div>';
+  h+='<h2>Gå till</h2><div class="grid">'
+   +tile('#pass','dumbbell','Pass','A, B och bonus')+tile('#progress','trending-up','Progress','Grafer och veckor')+tile('#historik','history','Historik','Alla loggade pass')+tile('#mer','download','Backup','Exportera och importera')+'</div>';
+  h+='<p class="fine">All data sparas bara i den här telefonen. Ta en backup under Mer ibland.</p>';
+  return h};
+R.oversikt.after=function(){var b=$('#togRygg');if(b)b.onclick=function(){S.settings.rygg=!S.settings.rygg;save();toast('Ryggvänligt läge '+(S.settings.rygg?'på':'av'));render()}};
+function tile(href,icon,t,s){return '<a class="tile" href="'+href+'"><span class="i">'+ic(icon)+'</span><b>'+t+'</b><small>'+s+'</small></a>'}
+function nextKey(t){for(var i=1;i<=7;i++){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);if(DOW_KEY[d.getDay()])return {key:DOW_KEY[d.getDay()],d:d}}}
+
+/* ---------- Pass (lista) ---------- */
+R.pass=function(){
+  var t=today(),ds=ymd(t),h='<h2>Välj pass</h2>';
+  var rygg=S.settings.rygg;
+  h+='<div class="chips"><span class="chip on">'+ic('heart-pulse')+'Ryggvänligt läge '+(rygg?'på':'av')+'</span></div>';
+  ORDER.forEach(function(k){
+    var v=k==='B'?variantNow():null,rec=findRec(ds,k),name=sesName(k,v);
+    var list=k==='T'?null:exList(k,v);
+    h+='<a class="card" style="display:block;text-decoration:none;color:inherit" href="#pass/'+k+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><h3 style="margin:0">'+ic(k==='T'?'activity':'dumbbell')+esc(name)+'</h3><div class="small">'+SES[k].day+(rec?(rec.done?' · klart idag':' · pågår'):'')+'</div></div><span style="color:var(--color-lime)">'+ic('chevron-right')+'</span></div>'
+     +'<p class="small" style="margin:8px 0 0">'+(list?list.map(function(id){return EX[id].n}).join(' · '):(rygg?'Rask gång i brant lutning 6×1 min + 5 min rörlighet':'15–20 min intervaller på löpbandet + 5 min rörlighet'))+'</p></a>';
+  });
+  if(rygg)h+='<p class="fine">Vill du köra ordinarie Pass B (kettlebellswings, enbensmarklyft, stående axelpress)? Stäng av ryggvänligt läge på översikten eller under Mer när ryggen är bra.</p>';
+  return h};
+
+/* ---------- Ett pass ---------- */
+function workoutRec(){var c=cur(),date=c.d||ymd(today());return getRec(date,c.a,true)}
+R.pas=function(){
+  var c=cur();if(!SES[c.a])return '<div class="card"><p>Okänt pass.</p></div>';
+  var r=workoutRec();
+  return renderWorkout(r)};
+function renderWorkout(r){
+  var key=r.key,h='';
+  var sd=setsDone(r);
+  h+='<div class="card hero" style="padding:.95rem 1rem"><p class="eyebrow"><span>'+wlabel(weekIdx(pd(r.date)))+' · '+SES[key].day+'</span><b>'+(r.done?'Klart':'Pågår')+'</b></p>'
+   +'<div class="big" style="font-size:1.35rem">'+esc(sesName(key,r.variant))+'</div>'
+   +(key==='T'?'':'<div class="pbar"><div class="pfill" id="pfill" style="width:'+(sd[1]?Math.round(sd[0]/sd[1]*100):0)+'%"></div></div><div class="sticky-sum"><span><b id="sdone">'+sd[0]+'</b> av '+sd[1]+' set klara</span><span>Vila '+REST_S+' s · max 30 min</span></div>')
+   +'<div style="margin-top:10px"><label class="small" for="pdate">Datum</label><input type="date" id="pdate" value="'+r.date+'"></div></div>';
+  if(key==='T'){h+=thursday(r)}
+  else{
+    h+='<div class="allergy">'+ic('siren')+'<div><b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
+    exList(key,r.variant).forEach(function(slot,i){h+=exCard(r,slot,i)})}
+  h+=painCard(r);
+  h+='<button class="b full" id="finish" style="margin-top:4px">'+ic('check')+(r.done?'Pass klart – spara ändringar':'Markera pass som klart')+'</button>';
+  if(r.done)h+='<button class="b s full" id="reopen" style="margin-top:8px">Öppna passet igen</button>';
+  h+='<button class="b d full" id="delrec" style="margin-top:8px">'+ic('trash')+'Ta bort det här passet</button>';
+  return h}
+function thursday(r){
+  var rygg=r.variant!=='ord'&&(r.variant==='rygg'||S.settings.rygg);
+  var items=[{id:'int',t:rygg?'Rask gång i brant lutning på löpbandet, 6 × 1 min (ca 1 min lugn gång emellan)':'15–20 min intervaller på löpbandet'},{id:'mob',t:'Rörlighet för höfter och bröstrygg, 5 min'}];
+  if(!r.variant){r.variant=rygg?'rygg':'ord'}
+  var h='<div class="card"><h3>'+ic('activity')+'Bonuspass</h3>';
+  items.forEach(function(it){h+='<label class="chk'+(r.chk[it.id]?' done':'')+'"><input type="checkbox" data-chk="'+it.id+'"'+(r.chk[it.id]?' checked':'')+'><span>'+it.t+'</span></label>'});
+  h+='<p class="xtip" style="margin-top:10px"><b>Rörlighet, förslag:</b> höftböjarstretch 2×30 s per sida · 90/90-höftrotation 8 per sida · tråd i nålen (bröstrygg) 8 per sida · katt–ko 10 reps. Hoppa över det som drar i ryggen.</p></div>';
+  return h}
+function exCard(r,slot,i){
+  var x=r.ex[slot],e=EX[x.id],sg=suggest(x,r),al=EX[slot]&&EX[slot].alt;
+  var allDone=x.sets.every(function(s){return s.done});
+  var h='<div class="card xc'+(allDone?' fin':'')+'" data-slot="'+slot+'"><div class="top"><h3><span class="num">'+(i+1)+'</span>'+esc(e.n)+'</h3></div>'
+   +'<div class="xmeta"><span>'+ic('target')+metaTarget(e)+'</span>'+(e.fixed?'<span>'+ic('info')+'fast vikt</span>':'')+'</div>'
+   +(e.img?'<img class="xphoto" loading="lazy" alt="'+esc(e.n)+'" src="img/'+e.img+'.webp">':'<div class="xnoimg">'+ic('dumbbell')+'</div>')
+   +'<p class="xtip">'+e.tip+'</p>';
+  if(sg){
+    if(sg.no)h+='<div class="hint">'+ic('info')+'<div>'+sg.no+'</div></div>';
+    else if(sg.kg)h+='<div class="hint up">'+ic('trending-up')+'<div>Alla reps satt senast: prova <b>'+fmt(sg.kg)+' kg</b></div><button class="b" data-use="'+slot+'" data-kg="'+sg.kg+'">Använd</button></div>';
+    else if(sg.reps)h+='<div class="hint up">'+ic('trending-up')+'<div>Alla reps satt: sikta på <b>'+sg.reps+' reps</b> (vikten är fast)</div><button class="b" data-usereps="'+slot+'" data-reps="'+sg.reps+'">Använd</button></div>'}
+  x.sets.forEach(function(s,si){h+=setRow(e,slot,si,s)});
+  h+='<div class="xacts">';
+  if(EX[slot]&&EX[slot].alt)h+='<button class="chip" data-alt="'+slot+'">'+ic('repeat')+'Byt till armhävningar 3×12</button>';
+  if(x.id==='armh'&&slot==='lutb')h+='<button class="chip" data-alt="'+slot+'">'+ic('repeat')+'Tillbaka till lutande hantelbänk</button>';
+  h+='<button class="chip'+(x.backy?' on':'')+'" data-backy="'+slot+'">'+ic('heart-pulse')+'Känns i ryggen</button>';
+  h+='</div></div>';
+  return h}
+function setRow(e,slot,si,s){
+  var h='<div class="srow'+(s.done?' done':'')+'" data-slot="'+slot+'" data-s="'+si+'"><button class="sck" aria-label="Set '+(si+1)+' klart" aria-pressed="'+!!s.done+'">'+ic('check')+'</button><span class="sn">'+(si+1)+'</span>';
+  if(e.type==='kg')h+='<label class="sf"><input type="text" inputmode="decimal" class="kg" aria-label="Vikt kg" value="'+fmt(s.kg)+'">kg</label><span class="sx">×</span>';
+  h+='<label class="sf r"><input type="text" inputmode="numeric" class="rp" aria-label="'+(e.type==='sec'?'Sekunder':'Reps')+'" value="'+s.reps+'">'+(e.type==='sec'?'s':'reps')+'</label></div>';
+  return h}
+function painCard(r){
+  var h='<div class="card"><h3>'+ic('heart-pulse')+'Ryggen idag</h3><p class="small" style="margin:0">Smärta i nedre ryggen under eller efter passet: 0 = ingen, 10 = värsta tänkbara.</p><div class="pain" id="pain">';
+  for(var i=0;i<=10;i++)h+='<button data-p="'+i+'" class="'+(r.pain===i?'on'+(i>=7?' vhi':i>=4?' hi':''):'')+'" aria-label="Smärta '+i+'">'+i+'</button>';
+  h+='</div><div class="painscale"><span>ingen</span><span>värsta</span></div></div>';
+  return h}
+R.pas.after=function(){
+  var r=workoutRec(),v=$('#view');
+  $('#pdate').onchange=function(){var nv=this.value;if(!nv)return;if(nv!==r.date&&findRec(nv,r.key)){toast('Det finns redan ett '+SES[r.key].n+' den dagen');this.value=r.date;return}r.date=nv;save();location.hash='#pass/'+r.key+'/'+nv};
+  v.oninput=function(e){
+    var el=e.target,row=el.closest&&el.closest('.srow');if(!row)return;
+    var s=r.ex[row.dataset.slot].sets[+row.dataset.s];
+    if(el.classList.contains('kg'))s.kg=num(el.value);else if(el.classList.contains('rp'))s.reps=Math.round(num(el.value));save()};
+  v.onchange=function(e){var el=e.target;if(el.dataset&&el.dataset.chk){r.chk[el.dataset.chk]=el.checked;el.closest('label').classList.toggle('done',el.checked);save()}};
+  v.onclick=function(e){
+    var t=e.target.closest('button');if(!t)return;
+    if(t.classList.contains('sck')){var row=t.closest('.srow'),s=r.ex[row.dataset.slot].sets[+row.dataset.s];s.done=!s.done;
+      row.classList.toggle('done',s.done);t.setAttribute('aria-pressed',s.done);save();
+      var sd=setsDone(r);$('#sdone').textContent=sd[0];$('#pfill').style.width=Math.round(sd[0]/sd[1]*100)+'%';
+      var card=row.closest('.xc');card.classList.toggle('fin',r.ex[row.dataset.slot].sets.every(function(q){return q.done}));
+      if(s.done&&sd[0]<sd[1])restStart();else if(!s.done)restStop();return}
+    if(t.dataset.p!==undefined){var p=+t.dataset.p;r.pain=r.pain===p?null:p;save();$$('#pain button').forEach(function(b){var q=+b.dataset.p;b.className=r.pain===q?'on'+(q>=7?' vhi':q>=4?' hi':''):''});return}
+    if(t.dataset.use){var x=r.ex[t.dataset.use],kg=num(t.dataset.kg);x.sets.forEach(function(s){if(!s.done)s.kg=kg});save();render();toast('Vikt satt till '+fmt(kg)+' kg');return}
+    if(t.dataset.usereps){var x2=r.ex[t.dataset.usereps],rp=+t.dataset.reps;x2.sets.forEach(function(s){if(!s.done)s.reps=rp});save();render();return}
+    if(t.dataset.backy){var x3=r.ex[t.dataset.backy];x3.backy=!x3.backy;save();render();return}
+    if(t.dataset.alt){var slot=t.dataset.alt,x4=r.ex[slot];var to=x4.id==='armh'?slot:EX[slot].alt;x4.id=to;x4.sets=buildSets(to,r);save();render();return}
+    if(t.id==='finish'){r.done=true;r.doneAt=Date.now();save();restStop();toast('Bra jobbat! Passet är sparat');location.hash='#oversikt';return}
+    if(t.id==='reopen'){r.done=false;save();render();return}
+    if(t.id==='delrec'){if(confirm('Ta bort det här passet och dess loggade värden?')){S.sessions=S.sessions.filter(function(q){return q!==r});save();restStop();location.hash='#pass'}return}
+  }};
+
+/* ---------- Vilotimer ---------- */
+var rest={t:null,end:0};
+function restStart(){restStop();rest.end=Date.now()+REST_S*1000;var el=$('#rest');el.hidden=false;el.className='';restTick();rest.t=setInterval(restTick,250)}
+function restStop(){clearInterval(rest.t);rest.t=null;var el=$('#rest');if(el)el.hidden=true}
+function restTick(){
+  var el=$('#rest'),left=Math.ceil((rest.end-Date.now())/1000);
+  if(left>0){el.innerHTML='<span class="t">'+Math.floor(left/60)+':'+p2(left%60)+'</span><span class="l">'+ic('timer')+' Vila</span><button class="b s" id="r15">+15 s</button><button class="b s" id="rskip">Hoppa över</button>';
+    $('#rskip').onclick=restStop;$('#r15').onclick=function(){rest.end+=15000;restTick()}}
+  else{clearInterval(rest.t);rest.t=null;el.className='end';el.innerHTML='<span class="t">0:00</span><span class="l">Dags för nästa set</span><button class="b" id="rskip">OK</button>';$('#rskip').onclick=restStop;
+    try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}setTimeout(function(){if(!rest.t)restStop()},6000)}}
+
+/* ---------- Historik ---------- */
+R.historik=function(){
+  var l=recs().reverse(),h='<h2>Historik</h2>';
+  if(!l.length)return h+'<div class="card"><p>Inga pass loggade än. Starta ett pass under <a href="#pass" style="color:var(--color-teal)">Pass</a>.</p></div>';
+  h+='<div class="card">';
+  l.forEach(function(r){
+    var sd=setsDone(r),v=volume(r);
+    h+='<details class="hist"><summary><div class="hd"><b>'+fdateLong(r.date)+' · '+esc(sesName(r.key,r.variant))+'</b><div class="hr"><span class="tag'+(r.done?'':' w')+'">'+(r.done?'Klart':'Ej avslutat')+'</span>'
+     +(r.key==='T'?'':'<span class="small">'+sd[0]+'/'+sd[1]+' set'+(v?' · '+v.toLocaleString('sv-SE')+' kg totalt':'')+'</span>')
+     +(r.pain!==null?'<span class="small">· rygg '+r.pain+'/10</span>':'')+'</div></div></summary>';
+    if(r.key==='T'){h+='<div class="ex">Intervaller: '+(r.chk.int?'ja':'nej')+' · Rörlighet: '+(r.chk.mob?'ja':'nej')+'</div>'}
+    for(var k in r.ex){var x=r.ex[k],e=EX[x.id];
+      var parts=x.sets.map(function(s){return (s.done?'':'(')+(e.type==='kg'?fmt(s.kg)+' kg × '+s.reps:s.reps+(e.type==='sec'?' s':' reps'))+(s.done?'':')')});
+      h+='<div class="ex"><b>'+esc(e.n)+'</b>'+(x.backy?' <span class="tag b">ryggen</span>':'')+'<br><span>'+parts.join(' · ')+'</span></div>'}
+    h+='<p style="margin:8px 0 0"><a class="b s" style="min-height:36px;padding:.3rem .8rem;font-size:.8rem" href="#pass/'+r.key+'/'+r.date+'">Öppna</a></p></details>'});
+  h+='</div><p class="fine">Siffror inom parentes är set som inte bockades av.</p>';
+  return h};
+
+/* ---------- Progress ---------- */
+var progSel=null;
+function chart(pts,o){
+  o=o||{};var W=340,H=o.h||150,pl=34,pr=10,pt=10,pb=22;
+  if(!pts.length)return '<p class="small">Ingen data än.</p>';
+  var ys=pts.map(function(p){return p.y}),mn=Math.min.apply(null,ys.concat(o.min!==undefined?[o.min]:[])),mx=Math.max.apply(null,ys.concat(o.max!==undefined?[o.max]:[]));
+  if(mx===mn){mx+=1;mn=Math.max(0,mn-1)}
+  var pad=(mx-mn)*.15;if(o.min===undefined)mn=Math.max(0,mn-pad);if(o.max===undefined)mx+=pad;
+  function X(i){return pl+(pts.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(pts.length-1))}
+  function Y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))}
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label||'Graf')+'">';
+  for(var g=0;g<3;g++){var gv=mn+(mx-mn)*g/2,gy=Y(gv);s+='<line class="gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+gy+'" y2="'+gy+'"/><text x="'+(pl-6)+'" y="'+(gy+3)+'" text-anchor="end">'+fmt(Math.round(gv*10)/10)+'</text>'}
+  if(pts.length>1)s+='<polyline class="ln" points="'+pts.map(function(p,i){return X(i)+','+Y(p.y)}).join(' ')+'"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+X(i)+'" cy="'+Y(p.y)+'" r="4"/>'});
+  s+='<text x="'+pl+'" y="'+(H-6)+'">'+esc(pts[0].x)+'</text>';
+  if(pts.length>1)s+='<text x="'+(W-pr)+'" y="'+(H-6)+'" text-anchor="end">'+esc(pts[pts.length-1].x)+'</text>';
+  return s+'</svg>'}
+function barchart(vals,target,cwi){
+  var W=340,H=130,pl=22,pb=22,pt=12,bw=30,mx=Math.max(4,target+1,Math.max.apply(null,vals)),s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pass per vecka">';
+  var gap=(W-pl-vals.length*bw)/(vals.length);
+  function Y(v){return pt+(H-pt-pb)*(1-v/mx)}
+  for(var g=0;g<=mx;g+=1){if(mx>6&&g%2)continue;s+='<line class="gl" x1="'+pl+'" x2="'+(W-4)+'" y1="'+Y(g)+'" y2="'+Y(g)+'"/><text x="'+(pl-6)+'" y="'+(Y(g)+3)+'" text-anchor="end">'+g+'</text>'}
+  vals.forEach(function(v,i){var x=pl+gap/2+i*(bw+gap),y=Y(v);s+=(v?'<rect class="bb'+(i===cwi?' cur':'')+'" x="'+x+'" y="'+y+'" width="'+bw+'" height="'+(Y(0)-y)+'" rx="5"/>':'')+'<text x="'+(x+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+WEEKS[i].replace('v. ','v')+'</text>'});
+  return s+'</svg>'}
+R.progress=function(){
+  var t=today(),cwi=weekIdx(t),h='<h2>Veckovy över blocket</h2><div class="card">';
+  var counts=[];
+  for(var i=0;i<6;i++){var d={};weekRecs(i,true).forEach(function(r){d[r.key]=true});counts.push(Object.keys(d).length||0);
+    h+='<div class="wk'+(i===cwi?' cur':'')+'"><b>'+WEEKS[i]+'</b><div class="dots">'+['A','B','T'].map(function(k){return '<i class="'+(d[k]?'on':'')+'" title="'+k+'">'+(k==='T'?'T':k)+'</i>'}).join('')+'</div><span class="n">'+Object.keys(d).length+'/'+weekTarget(i)+'</span></div>'}
+  h+='</div><p class="small" style="margin:-4px 4px 0">A = pass A, B = pass B, T = torsdag. Mål: 3 pass per vecka, 2 under v. 52–53.</p>';
+  h+='<h2>Antal pass per vecka</h2><div class="card">'+barchart(counts,3,cwi)+'</div>';
+  /* övningsgraf */
+  var ids={};recs().forEach(function(r){for(var k in r.ex){var x=r.ex[k];if(x.sets.some(function(s){return s.done}))ids[x.id]=true}});
+  var list=Object.keys(ids);
+  h+='<h2>Per övning</h2>';
+  if(!list.length){h+='<div class="card"><p>Logga ett pass så dyker graferna upp här.</p></div>'}
+  else{
+    if(!progSel||!ids[progSel])progSel=list[0];
+    h+='<div class="chips">'+list.map(function(id){return '<button class="chip'+(id===progSel?' on':'')+'" data-ex="'+id+'">'+esc(EX[id].n)+'</button>'}).join('')+'</div>';
+    var e=EX[progSel],pts=[];
+    recs().forEach(function(r){for(var k in r.ex){var x=r.ex[k];if(x.id!==progSel)continue;var dn=x.sets.filter(function(s){return s.done});if(!dn.length)continue;
+      var y=e.type==='kg'?Math.max.apply(null,dn.map(function(s){return s.kg})):Math.max.apply(null,dn.map(function(s){return s.reps}));
+      pts.push({x:fdate(r.date),y:y,r:r,sets:dn})}});
+    var unit=e.type==='kg'?'kg (tyngsta set)':e.type==='sec'?'sekunder (bästa set)':'reps (bästa set)';
+    h+='<div class="card"><h3>'+esc(e.n)+'</h3><p class="small" style="margin:0 0 6px">'+unit+'</p>'+chart(pts,{label:e.n})+'<div style="margin-top:8px">'
+     +pts.slice(-6).reverse().map(function(p){return '<span class="pill">'+p.x+': '+fmt(p.y)+(e.type==='kg'?' kg':e.type==='sec'?' s':' reps')+'</span>'}).join('')+'</div></div>'}
+  /* rygg */
+  var pp=recs().filter(function(r){return r.pain!==null}).map(function(r){return {x:fdate(r.date),y:r.pain}});
+  h+='<h2>Ryggen</h2><div class="card"><p class="small" style="margin:0 0 6px">Smärta 0–10 per pass</p>'+(pp.length?chart(pp,{min:0,max:10,label:'Ryggsmärta'}):'<p class="small">Ange smärta i slutet av varje pass så syns trenden här.</p>')+'</div>';
+  var all=recs().filter(function(r){return r.done});
+  h+='<h2>Totalt</h2><div class="card"><div class="row"><span class="k">Klara pass</span><span class="v">'+all.length+'</span></div><div class="row"><span class="k">Loggad volym</span><span class="v">'+all.reduce(function(a,r){return a+volume(r)},0).toLocaleString('sv-SE')+' kg</span></div></div>';
+  return h};
+R.progress.after=function(){$$('[data-ex]').forEach(function(b){b.onclick=function(){progSel=b.dataset.ex;var y=window.scrollY;render();window.scrollTo(0,y)}})};
+
+/* ---------- Mer ---------- */
+R.mer=function(){
+  var h='<h2>Inställningar</h2><div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>Ryggvänligt läge</b><div class="small">På: Pass B körs som ryggvänlig version. Av: ordinarie Pass B.</div></div><button class="b'+(S.settings.rygg?'':' s')+'" id="mRygg">'+(S.settings.rygg?'På':'Av')+'</button></div></div>';
+  h+='<h2>Backup</h2><div class="card"><p class="small" style="margin-top:0">Allt ligger bara i den här telefonen. Exportera en JSON-fil ibland och spara den i Filer eller iCloud. Senaste backup: <b>'+(S.lastBackup?fdateLong(S.lastBackup):'aldrig')+'</b>.</p>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="exp">'+ic('download')+'Exportera</button><button class="b s" id="imp">'+ic('upload')+'Importera</button></div><input type="file" id="impf" accept="application/json,.json" hidden>'
+   +'<p class="small" id="impmsg" style="margin-bottom:0"></p></div>';
+  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
+  h+='<div class="card"><h3>'+ic('info')+'Lägg på hemskärmen (iPhone)</h3><p class="small" style="margin:0">Öppna sidan i Safari, tryck på Dela och välj <b>Lägg till på hemskärmen</b>. Därefter fungerar appen även utan nät.</p></div>';
+  h+='<div class="allergy">'+ic('siren')+'<div>Appen är ett stöd för träningen, inte medicinsk rådgivning. <b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
+  h+='<h2>Rensa</h2><div class="card"><button class="b d" id="wipe">'+ic('trash')+'Radera all data i appen</button></div>';
+  return h};
+R.mer.after=function(){
+  $('#mRygg').onclick=function(){S.settings.rygg=!S.settings.rygg;save();render()};
+  $('#exp').onclick=function(){
+    var data=JSON.stringify(S,null,1),name='traning-backup-'+ymd(new Date())+'.json';
+    S.lastBackup=ymd(new Date());save();
+    try{var f=new File([data],name,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Träningsbackup'}).then(function(){render()}).catch(function(){});return}}catch(e){}
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();render()},500)};
+  $('#imp').onclick=function(){$('#impf').click()};
+  $('#impf').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){
+    try{var j=JSON.parse(rd.result);if(!j||!Array.isArray(j.sessions))throw 0;
+      if(!confirm('Importera '+j.sessions.length+' pass? Det ersätter nuvarande data i appen.'))return;
+      j.settings=j.settings||{rygg:true};S=j;save();toast('Import klar');render()}
+    catch(e){$('#impmsg').textContent='Filen kunde inte läsas som en träningsbackup.'}};rd.readAsText(f)};
+  $('#wipe').onclick=function(){if(confirm('Radera alla loggade pass och inställningar?')&&confirm('Är du helt säker? Det går inte att ångra.')){S={v:1,settings:{rygg:true},sessions:[],lastBackup:null};save();toast('Allt raderat');render()}}};
+
+/* ===== Toast ===== */
+var toastT;function toast(m){var el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2400)}
+
+/* ===== Router ===== */
+function renderNav(c){
+  var act=MAIN.indexOf(c)>-1?c:(c==='pas'?'pass':'mer');
+  $('#nav').innerHTML=MAIN.map(function(k){var r=ROUTES[k];return '<a href="#'+k+'" class="'+(k===act?'on':'')+'"><span class="i">'+ic(r.icon)+'</span>'+r.t+'</a>'}).join('')}
+function render(){
+  var c=cur(),name=c.r==='pass'&&c.a?'pas':c.r;if(!R[name])name='oversikt';
+  var y=window.scrollY;
+  $('#view').onclick=null;$('#view').oninput=null;$('#view').onchange=null;
+  $('#view').innerHTML=R[name]();
+  if(R[name].after)R[name].after();
+  var title=name==='oversikt'?'Träning · Block 2':name==='pas'?sesName(c.a,(findRec(c.d||ymd(today()),c.a)||{}).variant||(c.a==='B'?variantNow():null)):ROUTES[name].t;
+  $('#title').textContent=title;
+  $('#back').hidden=MAIN.indexOf(name)>-1;
+  renderNav(name);
+  document.title=title;
+  window.scrollTo(0,y)}
+window.addEventListener('hashchange',function(){window.scrollTo(0,0);render()});
+$('#logo').innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h19M5 7v10M8 5v14M16 5v14M19 7v10"/></svg>';
+$('#back').innerHTML=ic('chevron-left');
+$('#back').onclick=function(){history.length>1?history.back():(location.hash='#pass')};
+render();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+})();
+</script>
+</body>
+</html>
