@@ -205,6 +205,19 @@ label.chk.done span{text-decoration:line-through;color:var(--color-muted)}
 .hold-btns .b{min-height:64px;font-size:1.15rem;border-radius:16px;width:100%}
 .hold-btns .b .ic{width:22px;height:22px;margin-right:8px}
 body.hold-on{overflow:hidden}
+
+.feel-lab{font-size:.74rem;color:var(--color-muted);font-weight:600;margin:12px 0 6px}
+.feel{display:grid;grid-template-columns:1.2fr .8fr 1.05fr;gap:8px}
+.feel-step{font-weight:500;color:var(--color-label)}
+.feel button{min-height:54px;border-radius:12px;border:var(--border);background:var(--color-surface-2);color:var(--color-text);font:inherit;font-weight:600;font-size:.78rem;line-height:1.15;padding:7px 4px;cursor:pointer}
+.feel button span{display:block;font-weight:500;font-size:.66rem;color:var(--color-muted);margin-top:2px}
+.feel button.on{background:var(--color-lime);color:var(--color-ink);border-color:transparent}
+.feel button.on span{color:#2a3318}
+.goalban{display:flex;gap:8px;align-items:center;margin-top:8px;background:rgba(197,240,106,.08);border:1px solid rgba(197,240,106,.28);border-radius:12px;padding:8px 10px}
+.goalban b{font-size:.9rem}
+.goalban .small{margin:1px 0 0}
+.goalban .gb-actions{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
+.goalban button{min-height:40px;padding:.3rem .7rem;font-size:.78rem}
 @media (prefers-reduced-motion:reduce){.pbar .pfill,.hold-ring .fg{transition:none}}
 </style>
 </head>
@@ -250,6 +263,7 @@ var ICONS={
 "sliders":'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
 "siren":'<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>',
 "target":'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+"copy":'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
 "pause":'<rect x="14" y="4" width="4" height="16"/><rect x="6" y="4" width="4" height="16"/>'
 };
 function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
@@ -302,7 +316,9 @@ var MON=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'
 /* ===== Lagring (localStorage) ===== */
 var KEY='traning-v1';
 var S=load();
+ensureGoals();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sessions){s.settings=s.settings||{rygg:true};return s}}catch(e){}return {v:1,settings:{rygg:true},sessions:[],lastBackup:null}}
+function ensureGoals(){if(!S.goals||typeof S.goals!=='object'||Array.isArray(S.goals))S.goals={};if(!S.goalUndo||typeof S.goalUndo!=='object'||Array.isArray(S.goalUndo))S.goalUndo={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kunde inte spara')}}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
@@ -335,6 +351,7 @@ function buildSets(exId,excl){
   var e=EX[exId],last=lastSets(exId,excl),out=[];
   for(var i=0;i<e.sets;i++){var l=last&&(last.sets[i]||last.sets[last.sets.length-1]);
     out.push({kg:l?l.kg:(e.kg||0),reps:l?l.reps:e.reps,done:false})}
+  applyGoalToNewSets(exId,excl,out);
   return out}
 function newRec(date,key){
   var v=(key==='A'||key==='B')?variantNow():null;
@@ -346,6 +363,7 @@ function weekRecs(i,doneOnly){return S.sessions.filter(function(r){return weekId
 function topKg(x){var m=0;x.sets.forEach(function(s){if(s.done&&s.kg>m)m=s.kg});return m}
 function suggest(x,rec){
   var e=EX[x.id];
+  if(manualBlocksAuto(x.id,rec))return null;
   if(weekIdx(pd(rec.date))<PROG_FROM)return null;
   var last=lastSets(x.id,rec);if(!last)return null;
   var ok=last.sets.length>=e.sets&&last.sets.every(function(s){return s.reps>=e.reps});
@@ -355,6 +373,205 @@ function suggest(x,rec){
   if(!e.prog||e.type!=='kg')return null;
   return {kg:Math.max.apply(null,last.sets.map(function(s){return s.kg}))+2.5}}
 
+
+
+/* ===== Manuella mål (för lätt / lagom / för tungt) – egen nyckel i samma localStorage, rör inte passen ===== */
+var STEP={
+  utat:{kind:'kg',step:1,min:0},
+  bulg:{kind:'kg',step:2.5,min:0},
+  lutb:{kind:'kg',step:2.5,min:0},
+  armh:{kind:'reps',step:2,min:1},
+  chins:{kind:'reps',step:2,min:1},
+  diag:{kind:'kg',step:2.5,min:0},
+  vagg:{kind:'sec',step:5,min:5},
+  gobl:{kind:'kg',step:2.5,min:0},
+  hbank:{kind:'kg',step:2.5,min:0},
+  rmdl:{kind:'kg',step:2.5,min:0},
+  omut:{kind:'kg',step:2.5,min:0},
+  hrod:{kind:'kg',step:2.5,min:0},
+  ofly:{kind:'kg',step:1,min:0},
+  hoft:{kind:'reps',step:2,min:1},
+  fagel:{kind:'reps',step:2,min:1},
+  enar:{kind:'kg',step:2.5,min:0},
+  sitt:{kind:'kg',step:2.5,min:0},
+  dead:{kind:'reps',step:2,min:1},
+  sido:{kind:'sec',step:5,min:5},
+  kb:{kind:'reps',step:2,min:1},
+  enb:{kind:'kg',step:2.5,min:0},
+  stax:{kind:'kg',step:2.5,min:0},
+  'chins-hang':{kind:'sec',step:5,min:5}
+};
+var GOAL_ORDER=['utat','vagg','armh','chins','chins-hang','sido','bulg','lutb','diag','gobl','hbank','rmdl','omut','hrod','ofly','hoft','fagel','enar','sitt','dead','kb','enb','stax'];
+function stepSpec(gid){return STEP[gid]||{kind:'reps',step:2,min:1}}
+function goalName(gid){if(gid==='chins-hang')return 'Häng (chins)';return EX[gid]?EX[gid].n:gid}
+function round1(n){return Math.round(n*10)/10}
+function fdaymon(s){var d=pd(s);return d.getDate()+' '+MON[d.getMonth()]}
+function goalGet(gid){ensureGoals();return S.goals[gid]||null}
+function sameSource(g,rec){return !!(g&&rec&&g.date===rec.date&&g.fromKey===rec.key)}
+function goalApplies(g,rec){
+  if(!g||!rec)return false;
+  if(sameSource(g,rec))return false;
+  if(rec.date<g.date)return false;
+  return true}
+function manualBlocksAuto(gid,rec){
+  var g=goalGet(gid);if(!g)return false;
+  if(!(sameSource(g,rec)||goalApplies(g,rec)))return false;
+  if(g.dir==='up'||g.dir==='down')return true;
+  if(g.dir==='same'&&g.week===weekIdx(pd(rec.date)))return true;
+  return false}
+function exInRec(r,exId){
+  if(!r||!r.ex)return null;
+  for(var k in r.ex){if(r.ex[k].id===exId)return r.ex[k]}
+  return null}
+function baseMetric(r,gid){
+  var spec=stepSpec(gid);
+  if(gid==='chins-hang'){
+    var g=goalGet(gid);
+    if(g&&sameSource(g,r))return g.base;
+    if(g)return g.value;
+    return 30}
+  var x=exInRec(r,gid);
+  var sets=x&&x.sets||[];
+  var done=sets.filter(function(q){return q.done});
+  var use=done.length?done:sets;
+  if(!use.length){
+    var e=EX[gid];
+    if(spec.kind==='kg')return e&&e.kg||0;
+    return e&&e.reps||0}
+  if(spec.kind==='kg')return Math.max.apply(null,use.map(function(q){return q.kg||0}));
+  return Math.max.apply(null,use.map(function(q){return q.reps||0}))}
+function fmtGoalVal(kind,v){
+  if(kind==='kg')return fmt(v)+' kg';
+  if(kind==='sec')return fmt(v)+' s';
+  return fmt(v)+' reps'}
+function goalVerb(dir){return dir==='up'?'öka':dir==='down'?'sänka':'lagom'}
+function applyGoalToNewSets(exId,rec,out){
+  var g=goalGet(exId);
+  if(!goalApplies(g,rec))return;
+  out.forEach(function(s){
+    if(g.kind==='kg')s.kg=g.value;
+    else s.reps=g.value})}
+function setsMatchGoal(x,g){
+  if(!x||!g)return true;
+  var open=x.sets.filter(function(s){return !s.done});
+  if(!open.length)return true;
+  return open.every(function(s){
+    if(g.kind==='kg')return Math.abs((s.kg||0)-g.value)<0.01;
+    return Math.abs((s.reps||0)-g.value)<0.01})}
+function chooseFeel(r,gid,dir){
+  ensureGoals();
+  var spec=stepSpec(gid);
+  var cur=S.goals[gid]||null;
+  if(cur&&sameSource(cur,r)&&cur.dir===dir)return;
+  var base=baseMetric(r,gid);
+  var value=base;
+  if(dir==='up')value=base+spec.step;
+  if(dir==='down')value=Math.max(spec.min,round1(base-spec.step));
+  value=round1(value);
+  if(!S.goalUndo[gid])S.goalUndo[gid]=[];
+  S.goalUndo[gid].push(cur?JSON.parse(JSON.stringify(cur)):null);
+  S.goals[gid]={gid:gid,kind:spec.kind,value:value,base:base,dir:dir,date:r.date,week:weekIdx(pd(r.date)),fromKey:r.key};
+  save()}
+function undoGoal(gid){
+  ensureGoals();
+  var st=S.goalUndo[gid];
+  if(!st||!st.length)return;
+  var prev=st.pop();
+  if(prev)S.goals[gid]=prev;else delete S.goals[gid];
+  save()}
+function feelRow(r,gid,label){
+  var g=goalGet(gid);
+  var sel=g&&sameSource(g,r)?g.dir:null;
+  var spec=stepSpec(gid);
+  var stepTxt=spec.kind==='kg'?'+'+fmt(spec.step)+' kg':spec.kind==='sec'?'+'+fmt(spec.step)+' s':'+'+fmt(spec.step)+' reps';
+  var downTxt=spec.kind==='kg'?'−'+fmt(spec.step)+' kg':spec.kind==='sec'?'−'+fmt(spec.step)+' s':'−'+fmt(spec.step)+' reps';
+  var h='<p class="feel-lab">'+esc(label||'Hur kändes det?')+' <span class="feel-step">Steg '+stepTxt.replace('+','')+'</span></p><div class="feel" role="group" aria-label="'+esc(label||'Hur kändes det?')+'">'
+   +'<button type="button" data-feel="up" data-gid="'+gid+'" aria-pressed="'+(sel==='up')+'" class="'+(sel==='up'?'on':'')+'">För lätt<span>öka nästa gång</span></button>'
+   +'<button type="button" data-feel="same" data-gid="'+gid+'" aria-pressed="'+(sel==='same')+'" class="'+(sel==='same'?'on':'')+'">Lagom</button>'
+   +'<button type="button" data-feel="down" data-gid="'+gid+'" aria-pressed="'+(sel==='down')+'" class="'+(sel==='down'?'on':'')+'">För tungt<span>sänk nästa gång</span></button>'
+   +'</div>';
+  h+=goalBanner(r,gid);
+  return h}
+function goalBanner(r,gid){
+  var g=goalGet(gid);
+  if(!g)return '';
+  var source=sameSource(g,r), applies=goalApplies(g,r);
+  if(!source&&!applies)return '';
+  var lead=source?'Nytt mål nästa gång: ':'Nytt mål: ';
+  var val=fmtGoalVal(g.kind,g.value);
+  var h='<div class="goalban"><div><b>'+lead+esc(val)+'</b><div class="small">(du valde '+goalVerb(g.dir)+' '+fdaymon(g.date)+')</div></div><div class="gb-actions">';
+  if(applies){
+    var x=gid==='chins-hang'?null:exInRec(r,gid);
+    if(x&&!setsMatchGoal(x,g))h+='<button type="button" class="b" data-goalapply="'+gid+'">Använd</button>'}
+  var st=S.goalUndo[gid];
+  if(st&&st.length)h+='<button type="button" class="b s" data-goalundo="'+gid+'">Ångra</button>';
+  h+='</div></div>';
+  return h}
+function applyGoalNow(r,gid){
+  var g=goalGet(gid);if(!g||!goalApplies(g,r))return;
+  var x=exInRec(r,gid);if(!x)return;
+  x.sets.forEach(function(s){
+    if(s.done)return;
+    if(g.kind==='kg')s.kg=g.value;else s.reps=g.value});
+  commit(r)}
+function latestSession(){
+  var l=recs();
+  if(!l.length)return null;
+  return l[l.length-1]}
+function setLine(e,s){
+  var t=s.done?'':'(';
+  var u=s.done?'':')';
+  if(e.type==='kg')return t+fmt(s.kg)+' kg × '+s.reps+u;
+  return t+s.reps+(e.type==='sec'?' s':' reps')+u}
+function coachSummary(){
+  var lines=['Träning – till Hälsocoachen'];
+  var latest=latestSession();
+  lines.push('');
+  if(!latest)lines.push('Senaste pass: inget loggat.');
+  else{
+    lines.push('Senaste pass: '+fdateLong(latest.date)+' · '+sesName(latest.key,latest.variant)+(latest.done?' · klart':' · ej avslutat'));
+    if(latest.key==='T')lines.push('- Bonus: intervaller '+(latest.chk&&latest.chk.int?'ja':'nej')+', rörlighet '+(latest.chk&&latest.chk.mob?'ja':'nej'));
+    for(var k in latest.ex){
+      var x=latest.ex[k],e=EX[x.id];
+      var parts=x.sets.map(function(s){return setLine(e,s)});
+      lines.push('- '+e.n+': '+parts.join(', ')+(x.planned?' (planerat)':''))}
+    if(latest.pain!==null&&latest.pain!==undefined)lines.push('Rygg: '+latest.pain+'/10')}
+  lines.push('');
+  lines.push('Aktuella mål:');
+  var any=false;
+  GOAL_ORDER.forEach(function(gid){
+    var g=goalGet(gid);
+    var spec=stepSpec(gid);
+    if(g){
+      any=true;
+      lines.push('- '+goalName(gid)+': '+fmtGoalVal(g.kind,g.value)+' (du valde '+goalVerb(g.dir)+' '+fdaymon(g.date)+')');
+      return}
+    if(gid==='chins-hang')return;
+    var last=lastSets(gid,null);
+    if(!last)return;
+    any=true;
+    var vals;
+    if(spec.kind==='kg')vals=Math.max.apply(null,last.sets.map(function(q){return q.kg||0}));
+    else vals=Math.max.apply(null,last.sets.map(function(q){return q.reps||0}));
+    lines.push('- '+goalName(gid)+': '+fmtGoalVal(spec.kind,vals)+' (senast loggat '+fdaymon(last.rec.date)+')')});
+  if(!any)lines.push('- Inga mål än.');
+  return lines.join('\n')}
+function copyCoach(){
+  var text=coachSummary();
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{ta.setSelectionRange(0,text.length)}catch(e){}
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    ta.remove();return ok}
+  function done(ok){toast(ok?'Kopierat – klistra in hos Hälsocoachen':'Kunde inte kopiera')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true)}).catch(function(){done(fallback())});
+  }else done(fallback())}
+function copyCoachBtn(){
+  return '<button type="button" class="b s full" data-copycoach style="margin-top:8px">'+ic('copy')+'Kopiera till Hälsocoachen</button>'}
 
 /* ===== Inbyggd historik (slås ihop en gång per version, skriver inte över egna pass) ===== */
 var SEED_VER='h2';
@@ -416,9 +633,11 @@ R.oversikt=function(){
    +'<div class="cd">'+ORDER.map(function(k){var d=done[k],isT=k===key&&!d;return '<a href="#pass/'+k+'" class="'+(d?'ok ':'')+(isT?'today':'')+'"><b>'+(k==='T'?'Tors':k==='A'?'Mån':'Ons')+(d?ic('circle-check'):'')+'</b><span>'+(k==='B'?'Pass B':k==='A'?'Pass A':'Bonus')+'</span></a>'}).join('')+'</div></div>';
   h+='<h2>Gå till</h2><div class="grid">'
    +tile('#pass','dumbbell','Pass','A, B och bonus')+tile('#progress','trending-up','Progress','Grafer och veckor')+tile('#historik','history','Historik','Alla loggade pass')+tile('#mer','download','Backup','Exportera och importera')+'</div>';
+  h+='<div class="card"><h3>'+ic('copy')+'Till Hälsocoachen</h3><p class="small" style="margin-top:0">Kopiera senaste pass och aktuella mål. Klistra in i chatten så kan påminnelserna använda de nya målen.</p>'+copyCoachBtn()+'</div>';
   h+='<p class="fine">All data sparas bara i den här telefonen. Ta en backup under Mer ibland.</p>';
   return h};
-R.oversikt.after=function(){var b=$('#togRygg');if(b)b.onclick=function(){S.settings.rygg=!S.settings.rygg;save();toast('Ryggvänligt läge '+(S.settings.rygg?'på':'av'));render()}};
+R.oversikt.after=function(){var b=$('#togRygg');if(b)b.onclick=function(){S.settings.rygg=!S.settings.rygg;save();toast('Ryggvänligt läge '+(S.settings.rygg?'på':'av'));render()};
+  var c=$('[data-copycoach]');if(c)c.onclick=function(){copyCoach()}};
 function tile(href,icon,t,s){return '<a class="tile" href="'+href+'"><span class="i">'+ic(icon)+'</span><b>'+t+'</b><small>'+s+'</small></a>'}
 function nextKey(t){for(var i=1;i<=7;i++){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);if(DOW_KEY[d.getDay()])return {key:DOW_KEY[d.getDay()],d:d}}}
 
@@ -456,6 +675,7 @@ function renderWorkout(r){
     exList(key,r.variant).forEach(function(slot,i){h+=exCard(r,slot,i)})}
   h+=painCard(r);
   h+='<button class="b full" id="finish" style="margin-top:4px">'+ic('check')+(r.done?'Pass klart – spara ändringar':'Markera pass som klart')+'</button>';
+  if(r.done)h+=copyCoachBtn();
   if(r.done)h+='<button class="b s full" id="reopen" style="margin-top:8px">Öppna passet igen</button>';
   h+='<button class="b d full" id="delrec" style="margin-top:8px">'+ic('trash')+'Ta bort det här passet</button>';
   return h}
@@ -479,6 +699,8 @@ function exCard(r,slot,i){
     else if(sg.kg)h+='<div class="hint up">'+ic('trending-up')+'<div>Alla reps satt senast: prova <b>'+fmt(sg.kg)+' kg</b></div><button class="b" data-use="'+slot+'" data-kg="'+sg.kg+'">Använd</button></div>';
     else if(sg.reps)h+='<div class="hint up">'+ic('trending-up')+'<div>Alla reps satt: sikta på <b>'+sg.reps+' reps</b> (vikten är fast)</div><button class="b" data-usereps="'+slot+'" data-reps="'+sg.reps+'">Använd</button></div>'}
   x.sets.forEach(function(s,si){h+=setRow(e,slot,si,s,r)});
+  h+=feelRow(r,x.id);
+  if(x.id==='chins'&&timerCfg(e,r)&&timerCfg(e,r).hang)h+=feelRow(r,'chins-hang','Häng – hur kändes det?');
   h+='<div class="xacts">';
   if(EX[slot]&&EX[slot].alt)h+='<button class="chip" data-alt="'+slot+'">'+ic('repeat')+'Byt till armhävningar 3×12</button>';
   if(x.id==='armh'&&slot==='lutb')h+='<button class="chip" data-alt="'+slot+'">'+ic('repeat')+'Tillbaka till lutande hantelbänk</button>';
@@ -520,6 +742,10 @@ R.pas.after=function(){
       var card=row.closest('.xc');card.classList.toggle('fin',r.ex[row.dataset.slot].sets.every(function(q){return q.done}));
       if(s.done&&sd[0]<sd[1])restStart();else if(!s.done)restStop();return}
     if(t.dataset.timer!==undefined){holdOpen(r,t.dataset.timer,+t.dataset.s);return}
+    if(t.dataset.feel){chooseFeel(r,t.dataset.gid,t.dataset.feel);render();return}
+    if(t.dataset.goalundo){undoGoal(t.dataset.goalundo);render();toast('Ångrat');return}
+    if(t.dataset.goalapply){applyGoalNow(r,t.dataset.goalapply);render();toast('Nytt mål använt');return}
+    if(t.dataset.copycoach!==undefined){copyCoach();return}
     if(t.dataset.p!==undefined){var p=+t.dataset.p;r.pain=r.pain===p?null:p;commit(r);$$('#pain button').forEach(function(b){var q=+b.dataset.p;b.className=r.pain===q?'on'+(q>=7?' vhi':q>=4?' hi':''):''});return}
     if(t.dataset.use){var x=r.ex[t.dataset.use],kg=num(t.dataset.kg);x.sets.forEach(function(s){if(!s.done)s.kg=kg});commit(r);render();toast('Vikt satt till '+fmt(kg)+' kg');return}
     if(t.dataset.usereps){var x2=r.ex[t.dataset.usereps],rp=+t.dataset.reps;x2.sets.forEach(function(s){if(!s.done)s.reps=rp});commit(r);render();return}
@@ -580,6 +806,9 @@ function holdOpen(r,slot,si){
   unlockAudio();
   restStop();
   var max=cfg.max||e.reps||30,min=cfg.min||5;
+  var gid=cfg.hang?'chins-hang':x.id;
+  var g=goalGet(gid);
+  if(goalApplies(g,r)&&g.kind==='sec')max=g.value;
   hold.on=true;hold.r=r;hold.slot=slot;hold.si=si;hold.cfg=cfg;hold.e=e;
   hold.target=max;hold.min=min;hold.maxCap=Math.max(180,max+30);
   hold.state='ready';hold.side=cfg.sides?'vänster':'';hold.sideDone=0;hold.endAt=0;hold.left=hold.target;
@@ -786,15 +1015,17 @@ R.progress.after=function(){$$('[data-ex]').forEach(function(b){b.onclick=functi
 /* ---------- Mer ---------- */
 R.mer=function(){
   var h='<h2>Inställningar</h2><div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>Ryggvänligt läge</b><div class="small">På: pass A och B körs som ryggvänliga versioner. Av: ordinarie pass.</div></div><button class="b'+(S.settings.rygg?'':' s')+'" id="mRygg">'+(S.settings.rygg?'På':'Av')+'</button></div></div>';
+  h+='<h2>Till Hälsocoachen</h2><div class="card"><p class="small" style="margin-top:0">Kopierar senaste pass och aktuella mål per övning. Klistra in texten i chatten med Hälsocoachen. Datan ligger bara i den här telefonen.</p>'+copyCoachBtn()+'</div>';
   h+='<h2>Backup</h2><div class="card"><p class="small" style="margin-top:0">Allt ligger bara i den här telefonen. Exportera en JSON-fil ibland och spara den i Filer eller iCloud. Senaste backup: <b>'+(S.lastBackup?fdateLong(S.lastBackup):'aldrig')+'</b>.</p>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="exp">'+ic('download')+'Exportera</button><button class="b s" id="imp">'+ic('upload')+'Importera</button></div><input type="file" id="impf" accept="application/json,.json" hidden>'
    +'<p class="small" id="impmsg" style="margin-bottom:0"></p></div>';
-  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Version</span><span class="v">v4 · 7 dec 2026</span></div><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
+  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Version</span><span class="v">v5 · 8 dec 2026</span></div><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
   h+='<div class="card"><h3>'+ic('info')+'Lägg på hemskärmen (iPhone)</h3><p class="small" style="margin:0">Öppna sidan i Safari, tryck på Dela och välj <b>Lägg till på hemskärmen</b>. Därefter fungerar appen även utan nät.</p></div>';
   h+='<div class="allergy">'+ic('siren')+'<div>Appen är ett stöd för träningen, inte medicinsk rådgivning. <b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
   h+='<h2>Rensa</h2><div class="card"><button class="b d" id="wipe">'+ic('trash')+'Radera all data i appen</button></div>';
   return h};
 R.mer.after=function(){
+  var c=$('[data-copycoach]');if(c)c.onclick=function(){copyCoach()};
   $('#mRygg').onclick=function(){S.settings.rygg=!S.settings.rygg;save();render()};
   $('#exp').onclick=function(){
     var data=JSON.stringify(S,null,1),name='traning-backup-'+ymd(new Date())+'.json';
@@ -806,9 +1037,9 @@ R.mer.after=function(){
   $('#impf').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){
     try{var j=JSON.parse(rd.result);if(!j||!Array.isArray(j.sessions))throw 0;
       if(!confirm('Importera '+j.sessions.length+' pass? Det ersätter nuvarande data i appen.'))return;
-      j.settings=j.settings||{rygg:true};S=j;save();toast('Import klar');render()}
+      j.settings=j.settings||{rygg:true};S=j;ensureGoals();save();toast('Import klar');render()}
     catch(e){$('#impmsg').textContent='Filen kunde inte läsas som en träningsbackup.'}};rd.readAsText(f)};
-  $('#wipe').onclick=function(){if(confirm('Radera alla loggade pass och inställningar?')&&confirm('Är du helt säker? Det går inte att ångra.')){S={v:1,settings:{rygg:true},sessions:[],lastBackup:null};save();toast('Allt raderat');render()}}};
+  $('#wipe').onclick=function(){if(confirm('Radera alla loggade pass och inställningar?')&&confirm('Är du helt säker? Det går inte att ångra.')){S={v:1,settings:{rygg:true},sessions:[],lastBackup:null,goals:{},goalUndo:{}};save();toast('Allt raderat');render()}}};
 
 /* ===== Toast ===== */
 var toastT;function toast(m){var el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2400)}
