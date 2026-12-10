@@ -67,6 +67,13 @@ button .ic,a.b .ic{margin-right:6px}
 button.b .ic:only-child,button .ic:only-child{margin-right:0}
 h2 .ic{margin-right:6px;color:var(--color-lime)}
 .card h3 .ic{margin-right:8px;color:var(--color-lime);vertical-align:-.22em}
+.syncchip{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:500;color:var(--color-muted);border:var(--border);background:var(--color-surface);border-radius:999px;padding:5px 11px 5px 9px;text-decoration:none;margin:0 0 10px}
+.syncchip .ic{width:15px;height:15px}
+.syncchip.ok{color:var(--color-lime)}
+.syncchip.bad{color:#ff8a8a}
+.row .v.okc{color:var(--color-lime)}
+.row .v.badc{color:#ff8a8a}
+input[type=password]{width:100%;font:inherit;font-size:16px;font-weight:500;color:var(--color-text);background:var(--color-surface-2);border:var(--border);border-radius:12px;padding:.55rem .75rem}
 .small{font-size:.78rem;color:var(--color-muted);font-weight:400}
 .fine{font-size:.72rem;color:var(--color-muted);margin:14px 4px;font-weight:400}
 .tag{display:inline-block;border-radius:999px;padding:.15rem .5rem;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:rgba(197,240,106,.12);color:var(--color-lime)}
@@ -328,6 +335,7 @@ var ICONS={
 "siren":'<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>',
 "target":'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
 "copy":'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+"cloud":'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
 "pause":'<rect x="14" y="4" width="4" height="16"/><rect x="6" y="4" width="4" height="16"/>'
 };
 function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||'')+'</svg>'}
@@ -393,7 +401,8 @@ function ensurePush(){
   if(!S.push.seen.record||typeof S.push.seen.record!=='object')S.push.seen.record={};
   if(!Array.isArray(S.push.seen.badges))S.push.seen.badges=[];
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kunde inte spara')}}
+function saveRaw(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kunde inte spara')}}
+function save(){try{stampAll()}catch(e){}saveRaw();syncSchedule()}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
 /* ===== Datum ===== */
@@ -991,7 +1000,7 @@ R.oversikt=function(){
   var wr=inBlock?weekRecs(wi,true):[];
   var done={};weekRecs(wi,true).forEach(function(r){done[r.key]=true});
   var nd=Object.keys(done).length, tg=inBlock?weekTarget(wi):3;
-  var h='';
+  var h=syncChip();
   var dayN=dayNum(t)-dayNum(START)+1, pct=Math.max(0,Math.min(100,Math.round(dayN/42*100)));
   var big,sub,cta='';
   if(key){var rec0=findRec(ds,key);big=sesName(key,rec0&&rec0.variant||(key==='B'?variantNow():null));
@@ -1015,7 +1024,7 @@ R.oversikt=function(){
   h+='<h2>Gå till</h2><div class="grid">'
    +tile('#pass','dumbbell','Pass','A, B och bonus')+tile('#progress','trending-up','Progress','Grafer och veckor')+tile('#historik','history','Historik','Alla loggade pass')+tile('#mer','download','Backup','Exportera och importera')+'</div>';
   h+='<div class="card"><h3>'+ic('copy')+'Till Hälsocoachen</h3><p class="small" style="margin-top:0">Kopiera senaste pass och aktuella mål. Klistra in i chatten så kan påminnelserna använda de nya målen.</p>'+copyCoachBtn()+'</div>';
-  h+='<p class="fine">All data sparas bara i den här telefonen. Ta en backup under Mer ibland.</p>';
+  h+='<p class="fine">Datan sparas i den här telefonen och, om Synk är kopplad under Mer, i ett privat repo. Ta en backup under Mer ibland.</p>';
   return h};
 R.oversikt.after=function(){var b=$('#togRygg');if(b)b.onclick=function(){S.settings.rygg=!S.settings.rygg;save();toast('Ryggvänligt läge '+(S.settings.rygg?'på':'av'));render()};
   var c=$('[data-copycoach]');if(c)c.onclick=function(){copyCoach()};
@@ -1510,16 +1519,18 @@ R.mer=function(){
    +'</div><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><input id="dbNew" type="text" inputmode="decimal" placeholder="Ny vikt" style="width:110px;text-align:center"><button type="button" class="b s" id="dbAdd">Lägg till</button></div></div>';
   h+='<h2>Armhävningar</h2><div class="card"><label class="small" for="pushGoal">Veckomål (mån–sön)</label><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="pushGoal" type="number" inputmode="numeric" min="10" max="5000" step="10" value="'+pushGoal()+'" style="width:110px;text-align:center"><span class="small">st</span></div></div>';
   h+=feedbackListMer();
-  h+='<h2>Till Hälsocoachen</h2><div class="card"><p class="small" style="margin-top:0">Kopierar senaste pass och aktuella mål per övning. Klistra in texten i chatten med Hälsocoachen. Datan ligger bara i den här telefonen.</p>'+copyCoachBtn()+'</div>';
+  h+='<h2>Till Hälsocoachen</h2><div class="card"><p class="small" style="margin-top:0">Kopierar senaste pass och aktuella mål per övning. Klistra in texten i chatten med Hälsocoachen. Med Synk nedan ser Hälsocoachen din träning automatiskt.</p>'+copyCoachBtn()+'</div>';
   h+='<h2>Backup</h2><div class="card"><p class="small" style="margin-top:0">Allt ligger bara i den här telefonen. Exportera en JSON-fil ibland och spara den i Filer eller iCloud. Senaste backup: <b>'+(S.lastBackup?fdateLong(S.lastBackup):'aldrig')+'</b>.</p>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="exp">'+ic('download')+'Exportera</button><button class="b s" id="imp">'+ic('upload')+'Importera</button></div><input type="file" id="impf" accept="application/json,.json" hidden>'
    +'<p class="small" id="impmsg" style="margin-bottom:0"></p></div>';
-  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Version</span><span class="v">v7 · 10 dec 2026</span></div><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
+  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Version</span><span class="v">v8 · 10 dec 2026</span></div><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
   h+='<div class="card"><h3>'+ic('info')+'Lägg på hemskärmen (iPhone)</h3><p class="small" style="margin:0">Öppna sidan i Safari, tryck på Dela och välj <b>Lägg till på hemskärmen</b>. Därefter fungerar appen även utan nät.</p></div>';
   h+='<div class="allergy">'+ic('siren')+'<div>Appen är ett stöd för träningen, inte medicinsk rådgivning. <b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
+  h+=syncCard();
   h+='<h2>Rensa</h2><div class="card"><button class="b d" id="wipe">'+ic('trash')+'Radera all data i appen</button></div>';
   return h};
 R.mer.after=function(){
+  syncCardAfter();
   var c=$('[data-copycoach]');if(c)c.onclick=function(){copyCoach()};
   var dbAdd=$('#dbAdd');
   if(dbAdd)dbAdd.onclick=function(){
@@ -1552,9 +1563,200 @@ R.mer.after=function(){
   $('#impf').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){
     try{var j=JSON.parse(rd.result);if(!j||!Array.isArray(j.sessions))throw 0;
       if(!confirm('Importera '+j.sessions.length+' pass? Det ersätter nuvarande data i appen.'))return;
-      j.settings=j.settings||{rygg:true};S=j;ensureGoals();ensurePush();ensureFeedback();save();toast('Import klar');render()}
+      j.settings=j.settings||{rygg:true};var oldSm=S.sm;S=j;S.sm=oldSm;ensureGoals();ensurePush();ensureFeedback();save();toast('Import klar');render()}
     catch(e){$('#impmsg').textContent='Filen kunde inte läsas som en träningsbackup.'}};rd.readAsText(f)};
-  $('#wipe').onclick=function(){if(confirm('Radera alla loggade pass och inställningar?')&&confirm('Är du helt säker? Det går inte att ångra.')){S={v:1,settings:{rygg:true},sessions:[],lastBackup:null,goals:{},goalUndo:{}};save();toast('Allt raderat');render()}}};
+  $('#wipe').onclick=function(){if(confirm('Radera alla loggade pass och inställningar?'+(SY.token?' Synkad data raderas också (finns kvar i repots historik).':''))&&confirm('Är du helt säker? Det går inte att ångra.')){var oldSm=S.sm;S={v:1,settings:{rygg:true},sessions:[],lastBackup:null,goals:{},goalUndo:{}};S.sm=oldSm;save();toast('Allt raderat');render()}}};
+
+/* ===== Synk till privat GitHub-repo (v8) ===== */
+var SYNC_KEY='traning-sync',SYNC_REPO='traning-data',SYNC_FILE='data.json',SYNC_API='https://api.github.com';
+var SY=(function(){try{var o=JSON.parse(localStorage.getItem(SYNC_KEY));if(o&&typeof o==='object')return o}catch(e){}return {}})();
+function saveSync(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(SY))}catch(e){}}
+var syncRt={timer:null,retry:null,busy:false,again:false,state:SY.token?'pending':'off',fails:0};
+function hsh(v){var s=JSON.stringify(v),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h.toString(36)+':'+s.length}
+function ensureSyncMeta(){
+  if(!S.sm||typeof S.sm!=='object')S.sm={};
+  ['h','u','t'].forEach(function(k){if(!S.sm[k]||typeof S.sm[k]!=='object')S.sm[k]={}});
+  (S.sessions||[]).forEach(function(r){if(r&&!r.id)r.id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)})}
+function syncItems(){
+  ensurePush();ensureFeedback();ensureGoals();ensureDumbbells();
+  var it={};
+  S.sessions.forEach(function(r){if(r&&r.id)it['s:'+r.id]=r});
+  S.push.log.forEach(function(e){if(e&&e.id)it['p:'+e.id]=e});
+  S.feedback.forEach(function(f){if(f&&f.id)it['f:'+f.id]=f});
+  Object.keys(S.goals).forEach(function(g){it['g:'+g]=S.goals[g]});
+  it.cfg={settings:S.settings,dumbbells:S.dumbbells,pushGoal:S.push.goal,pushSeen:S.push.seen};
+  return it}
+/* Stämplar poster som ändrats sedan sist (senaste ändring vinner) och markerar borttagna med gravsten */
+function stampAll(){
+  ensureSyncMeta();
+  var m=S.sm,it=syncItems(),now=Date.now(),ch=false;
+  Object.keys(it).forEach(function(k){var h=hsh(it[k]);if(m.h[k]!==h){m.h[k]=h;m.u[k]=now;delete m.t[k];ch=true}});
+  Object.keys(m.h).forEach(function(k){if(!(k in it)){delete m.h[k];delete m.u[k];m.t[k]=now;ch=true}});
+  return ch}
+function replaceInPlace(o,v){Object.keys(o).forEach(function(k){delete o[k]});Object.keys(v).forEach(function(k){o[k]=v[k]})}
+function applyItem(k,v){
+  var t=k.charAt(0),id=k.slice(2),arr,i;
+  if(k==='cfg'){
+    if(v&&v.settings)replaceInPlace(S.settings,v.settings);
+    if(v&&Array.isArray(v.dumbbells))S.dumbbells=v.dumbbells;
+    ensurePush();if(v&&v.pushGoal)S.push.goal=v.pushGoal;if(v&&v.pushSeen)S.push.seen=v.pushSeen;return}
+  if(t==='g'){if(v===undefined)delete S.goals[id];else S.goals[id]=v;return}
+  arr=t==='s'?S.sessions:t==='p'?S.push.log:t==='f'?S.feedback:null;if(!arr)return;
+  for(i=0;i<arr.length;i++)if(arr[i]&&arr[i].id===id)break;
+  if(v===undefined){if(i<arr.length)arr.splice(i,1)}
+  else if(i<arr.length){replaceInPlace(arr[i],v)}
+  else arr.push(v)}
+function docItems(d){
+  var it={},p=d.push||{};
+  (d.sessions||[]).forEach(function(r){if(r&&r.id)it['s:'+r.id]=r});
+  (p.log||[]).forEach(function(e){if(e&&e.id)it['p:'+e.id]=e});
+  (d.feedback||[]).forEach(function(f){if(f&&f.id)it['f:'+f.id]=f});
+  Object.keys(d.goals||{}).forEach(function(g){it['g:'+g]=d.goals[g]});
+  if(d.settings)it.cfg={settings:d.settings,dumbbells:d.dumbbells,pushGoal:p.goal,pushSeen:p.seen};
+  return it}
+/* Slår ihop fjärrdata i S. Senaste ändring per post vinner, gravstenar respekteras. Returnerar true om något ändrades lokalt. */
+function mergeDoc(d){
+  stampAll();
+  var m=S.sm,loc=syncItems(),rem=docItems(d),ru=(d._meta&&d._meta.u)||{},rt=(d._meta&&d._meta.t)||{},ch=false,keys={};
+  [loc,rem,m.t,rt].forEach(function(o){Object.keys(o).forEach(function(k){keys[k]=1})});
+  Object.keys(keys).forEach(function(k){
+    var lp=k in loc,rp=k in rem;
+    var lts=lp?(m.u[k]||0):(m.t[k]||0),rts=rp?(ru[k]||0):(rt[k]||0);
+    if(!lp&&!rp){if(rts>(m.t[k]||0))m.t[k]=rts;return}
+    if(rts>lts||(!lp&&rp&&!(k in m.t))){
+      if(rp){if(!lp||hsh(rem[k])!==hsh(loc[k])){applyItem(k,rem[k]);ch=true}
+        m.u[k]=rts||Date.now();m.h[k]=hsh(rem[k]);delete m.t[k]}
+      else{applyItem(k,undefined);ch=true;delete m.h[k];delete m.u[k];m.t[k]=rts}}});
+  if(Array.isArray(d.appliedSeed)){var a=S.appliedSeed=S.appliedSeed||[];d.appliedSeed.forEach(function(x){if(a.indexOf(x)<0){a.push(x);ch=true}})}
+  return ch}
+function buildDoc(){
+  stampAll();
+  var it=syncItems(),m=S.sm,doc={format:1,app:'v8',sessions:[],goals:{},push:{goal:S.push.goal,seen:S.push.seen,log:[]},feedback:[],settings:S.settings,dumbbells:S.dumbbells,appliedSeed:(S.appliedSeed||[]).slice(),_meta:{u:{},t:{}}};
+  Object.keys(it).sort().forEach(function(k){
+    var v=it[k];m.u[k]&&(doc._meta.u[k]=m.u[k]);
+    if(k.charAt(0)==='s')doc.sessions.push(v);else if(k.charAt(0)==='p')doc.push.log.push(v);else if(k.charAt(0)==='f')doc.feedback.push(v);else if(k.charAt(0)==='g')doc.goals[k.slice(2)]=v});
+  Object.keys(m.t).sort().forEach(function(k){doc._meta.t[k]=m.t[k]});
+  doc.sessions.sort(function(a,b){return String(a.date).localeCompare(String(b.date))||(a.ts||0)-(b.ts||0)});
+  return doc}
+function b64enc(s){var b=new TextEncoder().encode(s),r='';for(var i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)}
+function b64dec(s){var r=atob(String(s).replace(/\s/g,'')),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new TextDecoder().decode(u)}
+/* Enda platsen där token används: anrop mot api.github.com */
+function ghFetch(tok,path,method,body){
+  var h={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28'};
+  if(body)h['Content-Type']='application/json';
+  return fetch(SYNC_API+path,{method:method||'GET',headers:h,body:body,cache:'no-store'})}
+function fail(code){var e=new Error('sync');e.code=code;return e}
+function ensureLogin(){
+  if(SY.login)return Promise.resolve(SY.login);
+  return ghFetch(SY.token,'/user').then(function(r){
+    if(r.status===401||r.status===403)throw fail(401);
+    if(!r.ok)throw fail('http'+r.status);
+    return r.json()}).then(function(j){SY.login=j.login;saveSync();return SY.login})}
+function getRemote(){
+  return ghFetch(SY.token,'/repos/'+SY.login+'/'+SYNC_REPO+'/contents/'+SYNC_FILE).then(function(r){
+    if(r.status===404)return null;
+    if(r.status===401)throw fail(401);
+    if(r.status===403)throw fail('forbidden');
+    if(!r.ok)throw fail('http'+r.status);
+    return r.json()})}
+function putRemote(doc,sha){
+  var body={message:'Synk '+doc.saved,content:b64enc(JSON.stringify(doc,null,1))};
+  if(sha)body.sha=sha;
+  return ghFetch(SY.token,'/repos/'+SY.login+'/'+SYNC_REPO+'/contents/'+SYNC_FILE,'PUT',JSON.stringify(body))}
+function syncLabel(){
+  var s=syncRt.state;
+  if(s==='busy')return 'Synkar…';
+  if(s==='ok'&&SY.lastOk){var d=new Date(SY.lastOk);return 'Synkad '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+  if(s==='invalid')return 'Token ogiltig';
+  if(s==='offline')return 'Ej synkad · väntar på nät';
+  if(s==='error')return 'Synkfel · försöker igen';
+  return 'Ej synkad'}
+function updateSyncUI(){
+  var l=syncLabel(),c=$('#syncchip');
+  if(c){c.className='syncchip '+(syncRt.state==='ok'?'ok':syncRt.state==='invalid'||syncRt.state==='error'?'bad':'');c.querySelector('span').textContent=l}
+  var s=$('#syncstat');if(s){s.textContent=l;s.className='v '+(syncRt.state==='ok'?'okc':syncRt.state==='invalid'||syncRt.state==='error'?'badc':'')}}
+function setSync(st){syncRt.state=st;updateSyncUI()}
+function syncSchedule(ms){
+  if(!SY.token)return;
+  if(syncRt.state!=='busy'&&syncRt.state!=='invalid')setSync('pending');
+  if(syncRt.busy){syncRt.again=true;return}
+  clearTimeout(syncRt.timer);
+  syncRt.timer=setTimeout(function(){syncNow('ändring')},ms==null?5000:ms)}
+function syncAttempt(n){
+  return ensureLogin().then(getRemote).then(function(rem){
+    var d=null,sha=null,changed=false;
+    if(rem){
+      sha=rem.sha;
+      try{d=JSON.parse(b64dec(rem.content));if(!d||typeof d!=='object')throw 0}catch(e){throw fail('parse')}
+      if(mergeDoc(d)){saveRaw();changed=true}}
+    var doc=buildDoc(),canon=JSON.stringify(doc);saveRaw();
+    if(d){var c=JSON.parse(JSON.stringify(d));delete c.saved;if(JSON.stringify(c)===canon){SY.sha=sha;return changed}}
+    doc.saved=new Date().toISOString();
+    return putRemote(doc,sha).then(function(r){
+      if(r.status===401)throw fail(401);
+      if(r.status===409||r.status===422){if(n<3)return syncAttempt(n+1);throw fail('conflict')}
+      if(!r.ok)throw fail('http'+r.status);
+      return r.json().then(function(j){SY.sha=j&&j.content&&j.content.sha;return true})})})}
+function syncNow(why){
+  if(!SY.token)return Promise.resolve();
+  if(syncRt.busy){syncRt.again=true;return Promise.resolve()}
+  clearTimeout(syncRt.timer);clearTimeout(syncRt.retry);
+  if(navigator.onLine===false){setSync('offline');return Promise.resolve()}
+  syncRt.busy=true;setSync('busy');
+  return syncAttempt(0).then(function(changed){
+    syncRt.fails=0;SY.lastOk=Date.now();saveSync();syncRt.busy=false;setSync(syncRt.again?'pending':'ok');
+    if(changed&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))render()
+  }).catch(function(e){
+    syncRt.busy=false;var code=e&&e.code;
+    if(code===401){setSync('invalid');syncRt.again=false;return}
+    if(code==='parse'||code==='forbidden'){setSync('error');syncRt.again=false;return}
+    syncRt.fails++;setSync(navigator.onLine===false||e instanceof TypeError?'offline':'error');
+    syncRt.retry=setTimeout(function(){syncNow('retry')},Math.min(300000,15000*Math.pow(2,Math.min(syncRt.fails,5))))
+  }).then(function(){if(syncRt.again&&syncRt.state!=='invalid'){syncRt.again=false;syncSchedule(800)}})}
+function testToken(tok){
+  return ghFetch(tok,'/user').then(function(r){
+    if(r.status===401)return {ok:false,msg:'Token ogiltig eller utgången.'};
+    if(!r.ok)return {ok:false,msg:'GitHub svarade '+r.status+'.'};
+    return r.json().then(function(u){
+      return ghFetch(tok,'/repos/'+u.login+'/'+SYNC_REPO).then(function(r2){
+        if(r2.status===404)return {ok:false,msg:'Hittar inte repot '+SYNC_REPO+'. Välj det under Only select repositories när du skapar token.'};
+        if(!r2.ok)return {ok:false,msg:'GitHub svarade '+r2.status+'.'};
+        return r2.json().then(function(rp){
+          if(rp.permissions&&rp.permissions.push===false)return {ok:false,msg:'Token saknar skrivrätt. Sätt Contents till Read and write.'};
+          return {ok:true,login:u.login,msg:'Fungerar. Repot '+SYNC_REPO+' nås.'}})})})}).catch(function(){return {ok:false,msg:'Ingen kontakt med GitHub. Kontrollera nätet.'}})}
+var TOKEN_URL='https://github.com/settings/personal-access-tokens/new?name=Traning-synk&description='+encodeURIComponent('Synk av träningsappen till det privata repot '+SYNC_REPO)+'&expires_in=365&contents=write';
+function syncCard(){
+  var on=!!SY.token,tail=on?'••••'+SY.token.slice(-4):'';
+  return '<h2>Synk</h2><div class="card"><p class="small" style="margin-top:0">Sparar din träning i ett privat GitHub-repo så att Hälsocoachen kan följa den. Token ligger bara i den här telefonen och skickas bara till api.github.com.</p>'
+   +'<div class="row"><span class="k">Status</span><span class="v" id="syncstat">'+esc(syncLabel())+'</span></div>'
+   +(on?'<div class="row"><span class="k">Token</span><span class="v">'+tail+'</span></div>':'')
+   +'<label class="small" for="syncTok" style="display:block;margin-top:10px">'+(on?'Byt token':'Klistra in token')+'</label>'
+   +'<input id="syncTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">'
+   +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="b s" id="syncTest">Testa</button><button type="button" class="b" id="syncSave">Spara</button>'
+   +(on?'<button type="button" class="b s" id="syncNow">Synka nu</button><button type="button" class="b d" id="syncOff">Koppla från</button>':'')+'</div>'
+   +'<p class="small" id="syncMsg" style="min-height:1.2em"></p>'
+   +'<details'+(on?'':' open')+'><summary class="small" style="cursor:pointer">Så skapar du token</summary>'
+   +'<ol class="small" style="padding-left:1.2em;margin:8px 0 0"><li><a href="'+TOKEN_URL+'" target="_blank" rel="noopener">Öppna GitHub och skapa token</a> (namn, 1 års giltighet och Contents: Read and write fylls i).</li>'
+   +'<li>Under Repository access: välj <b>Only select repositories</b> och sedan <b>'+SYNC_REPO+'</b>.</li>'
+   +'<li>Kontrollera att Repository permissions → <b>Contents</b> är <b>Read and write</b>. Tryck Generate token.</li>'
+   +'<li>Kopiera token (börjar med github_pat_), klistra in ovan och tryck Spara.</li></ol></details></div>'}
+function syncCardAfter(){
+  var inp=$('#syncTok');if(!inp)return;
+  function msg(t,ok){var m=$('#syncMsg');m.textContent=t;m.style.color=ok?'var(--color-lime)':'#ff8a8a'}
+  $('#syncTest').onclick=function(){var t=inp.value.trim()||SY.token;if(!t){msg('Klistra in en token först.');return}msg('Testar…',true);testToken(t).then(function(r){msg(r.msg,r.ok)})};
+  $('#syncSave').onclick=function(){var t=inp.value.trim();if(!t){msg('Klistra in en token först.');return}
+    msg('Testar…',true);
+    testToken(t).then(function(r){
+      if(!r.ok){msg(r.msg);return}
+      SY.token=t;SY.login=r.login;SY.sha=null;saveSync();inp.value='';syncRt.fails=0;setSync('pending');
+      toast('Synk kopplad');syncNow('koppling').then(function(){render()})})};
+  var n=$('#syncNow');if(n)n.onclick=function(){syncNow('manuell')};
+  var o=$('#syncOff');if(o)o.onclick=function(){if(!confirm('Koppla från synk? Datan i appen och i repot ligger kvar.'))return;
+    SY={};try{localStorage.removeItem(SYNC_KEY)}catch(e){}clearTimeout(syncRt.timer);clearTimeout(syncRt.retry);syncRt.state='off';toast('Synk frånkopplad');render()}}
+function syncChip(){return '<a href="#mer" id="syncchip" class="syncchip '+(syncRt.state==='ok'?'ok':syncRt.state==='invalid'||syncRt.state==='error'?'bad':'')+'">'+ic('cloud')+'<span>'+esc(syncLabel())+'</span></a>'}
+window.addEventListener('online',function(){if(SY.token)syncNow('online')});
+window.addEventListener('offline',function(){if(SY.token)setSync('offline')});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&SY.token&&!syncRt.busy)syncNow('förgrund')});
 
 /* ===== Toast ===== */
 var toastT;function toast(m){var el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2400)}
@@ -1588,6 +1790,7 @@ migrateGoalDumbbells();
 document.addEventListener('pointerdown',function(){unlockAudio()},{passive:true});
 mergeSeed();
 render();
+if(SY.token)syncNow('start');
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
 </script>
