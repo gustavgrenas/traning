@@ -2,6 +2,12 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
+<script>
+/* Parning via länk (v9): fånga #pair=<token> och rensa fragmentet direkt, innan något annat körs. Fragmentet skickas aldrig till servern. */
+(function(){try{var h=location.hash||'';if(h.indexOf('#pair=')!==0)return;var t=h.slice(6);try{t=decodeURIComponent(t)}catch(e){}
+window.__PAIR__=t.replace(/\s+/g,'');
+history.replaceState(null,'',location.pathname+location.search+'#oversikt')}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16181d">
 <meta name="color-scheme" content="dark">
@@ -67,6 +73,12 @@ button .ic,a.b .ic{margin-right:6px}
 button.b .ic:only-child,button .ic:only-child{margin-right:0}
 h2 .ic{margin-right:6px;color:var(--color-lime)}
 .card h3 .ic{margin-right:8px;color:var(--color-lime);vertical-align:-.22em}
+.pairbox{position:fixed;inset:0;z-index:60;background:rgba(8,9,12,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.pairbox .card{max-width:420px;width:100%;margin:0}
+.pairbox h3{font-size:1.2rem}
+.pairbox .big-ok{font-size:1.6rem;font-weight:700;color:var(--color-lime);margin:4px 0 8px}
+.pairbox .steps{padding-left:1.3em;margin:8px 0}
+.pairbox .steps li{margin:6px 0}
 .syncchip{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:500;color:var(--color-muted);border:var(--border);background:var(--color-surface);border-radius:999px;padding:5px 11px 5px 9px;text-decoration:none;margin:0 0 10px}
 .syncchip .ic{width:15px;height:15px}
 .syncchip.ok{color:var(--color-lime)}
@@ -304,6 +316,7 @@ button.xphoto-btn{display:block;width:100%;padding:0;border:0;background:transpa
 <div id="cheer" hidden></div>
 <div id="zoom" hidden></div>
 <div id="toast" hidden></div>
+<div id="pair" role="dialog" aria-modal="true" hidden></div>
 <nav id="nav"></nav>
 <script>window.__HISTORIK__={"version":"h2","updated":"2026-12-07","source":"Hälsocoachen-chatten, 13 okt 2026 – 7 dec 2026 (exporterad transkription)","note":"Bara pass som användaren rapporterat eller bekräftat. Påminnelser räknas inte som bevis. Inga påhittade vikter: saknade värden är markerade planned och kommer från den plan som gällde den dagen.","sessions":[{"id":"h2-2026-10-12-A","date":"2026-10-12","key":"A","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":7},{"reps":12,"done":true,"kg":7}]},"gobl":{"id":"gobl","backy":false,"sets":[{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5}]},"hbank":{"id":"hbank","backy":false,"sets":[{"reps":10,"done":true,"kg":17.5},{"reps":10,"done":true,"kg":17.5},{"reps":10,"done":true,"kg":17.5}]}},"chk":{},"pain":null,"done":true,"doneAt":1791827400000,"ts":1791827400000,"source":"seed","note":"Rapporterat under passet: utåtrotation 7 kg, goblet squat 12,5 kg (en hantel), hantelbänk 17,5 kg på platt bänk. Chins och rumänsk marklyft fanns i passet men rapporterades inte.","planned":false},{"id":"h2-2026-10-14-B","date":"2026-10-14","key":"B","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":7,"planned":true},{"reps":12,"done":true,"kg":7,"planned":true}],"planned":true},"ofly":{"id":"ofly","backy":false,"sets":[{"reps":12,"done":true,"kg":0,"planned":true},{"reps":12,"done":true,"kg":0,"planned":true}],"planned":true},"omut":{"id":"omut","backy":false,"sets":[{"reps":10,"done":true,"kg":0,"planned":true},{"reps":10,"done":true,"kg":0,"planned":true}],"planned":true},"hrod":{"id":"hrod","backy":false,"sets":[{"reps":10,"done":true,"kg":0,"planned":true},{"reps":10,"done":true,"kg":0,"planned":true},{"reps":10,"done":true,"kg":0,"planned":true}],"planned":true},"sitt":{"id":"sitt","backy":false,"sets":[{"reps":10,"done":true,"kg":0,"planned":true},{"reps":10,"done":true,"kg":0,"planned":true},{"reps":10,"done":true,"kg":0,"planned":true}],"planned":true}},"chk":{},"pain":null,"done":true,"doneAt":1792001580000,"ts":1792001580000,"source":"seed","note":"Bekräftat under passet (frågade vilken övning som var vilken). Inga vikter rapporterades. Planen var utåtrotation 7 kg; övriga “lätta hantlar” utan angiven vikt (utfall lättare p.g.a. träningsvärk i låren, 2×10). Osäkert om alla övningar blev gjorda — det sades aldrig “klart”.","planned":true},{"id":"h2-2026-10-19-A","date":"2026-10-19","key":"A","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":12.5},{"reps":12,"done":true,"kg":12.5}]},"gobl":{"id":"gobl","backy":false,"sets":[{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5}]},"hbank":{"id":"hbank","backy":false,"sets":[{"reps":10,"done":true,"kg":17.5},{"reps":10,"done":true,"kg":17.5},{"reps":10,"done":true,"kg":17.5}]},"chins":{"id":"chins","backy":false,"sets":[{"reps":6,"done":true,"kg":0},{"reps":6,"done":true,"kg":0},{"reps":6,"done":true,"kg":0}]},"rmdl":{"id":"rmdl","backy":false,"sets":[{"reps":10,"done":true,"kg":15},{"reps":10,"done":true,"kg":15},{"reps":10,"done":true,"kg":15}]}},"chk":{},"pain":null,"done":true,"doneAt":1792432020000,"ts":1792432020000,"source":"seed","note":"Goblet 12,5 kg, 15 kg nästa vecka. Hantelbänk 17,5 kg bekräftad med tumme upp. Chins rapporterades som “6x3”, tolkat som 3×6 (ej rättat)."},{"id":"h2-2026-10-21-B","date":"2026-10-21","key":"B","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":12.5,"planned":true},{"reps":12,"done":true,"kg":12.5,"planned":true}],"planned":true},"ofly":{"id":"ofly","backy":false,"sets":[{"reps":12,"done":true,"kg":7},{"reps":12,"done":true,"kg":7}]},"omut":{"id":"omut","backy":false,"sets":[{"reps":10,"done":true,"kg":10},{"reps":10,"done":true,"kg":10},{"reps":10,"done":true,"kg":10}]},"hrod":{"id":"hrod","backy":false,"sets":[{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5}]},"sitt":{"id":"sitt","backy":false,"sets":[{"reps":10,"done":true,"kg":17.5},{"reps":10,"done":true,"kg":17.5},{"reps":10,"done":true,"kg":17.5}]}},"chk":{},"pain":null,"done":true,"doneAt":1792609380000,"ts":1792609380000,"source":"seed","note":"Rapporterade övning 2–5. Utåtrotation angavs inte; 12,5 kg är från planen. “12.5kh” rättat till 12,5 kg för rodden.","planned":true},{"id":"h2-2026-11-04-B","date":"2026-11-04","key":"B","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":12.5,"planned":true},{"reps":12,"done":true,"kg":12.5,"planned":true}],"planned":true},"ofly":{"id":"ofly","backy":false,"sets":[{"reps":12,"done":true,"kg":7,"planned":true},{"reps":12,"done":true,"kg":7,"planned":true}],"planned":true},"omut":{"id":"omut","backy":false,"sets":[{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5},{"reps":10,"done":true,"kg":12.5}]},"hrod":{"id":"hrod","backy":false,"sets":[{"reps":10,"done":true,"kg":12.5,"planned":true},{"reps":10,"done":true,"kg":12.5,"planned":true},{"reps":10,"done":true,"kg":12.5,"planned":true}],"planned":true},"sitt":{"id":"sitt","backy":false,"sets":[{"reps":10,"done":true,"kg":17.5,"planned":true},{"reps":10,"done":true,"kg":17.5,"planned":true},{"reps":10,"done":true,"kg":17.5,"planned":true}],"planned":true}},"chk":{},"pain":null,"done":true,"doneAt":1793820420000,"ts":1793820420000,"source":"seed","note":"Passet bekräftat som klart. Bara omvända utfall rapporterades (12,5 kg). Övriga värden är från planen; frågan om de var samma som sist lämnades obesvarad.","planned":true},{"id":"h2-2026-11-09-A","date":"2026-11-09","key":"A","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":12.5,"planned":true},{"reps":12,"done":true,"kg":12.5,"planned":true}],"planned":true},"gobl":{"id":"gobl","backy":false,"sets":[{"reps":10,"done":true,"kg":15},{"reps":10,"done":true,"kg":15},{"reps":10,"done":true,"kg":15}]},"hbank":{"id":"hbank","backy":false,"sets":[{"reps":10,"done":true,"kg":20},{"reps":10,"done":true,"kg":20},{"reps":10,"done":true,"kg":20}]},"chins":{"id":"chins","backy":false,"sets":[{"reps":6,"done":true,"kg":0,"planned":true},{"reps":6,"done":true,"kg":0,"planned":true},{"reps":6,"done":true,"kg":0,"planned":true}],"planned":true},"rmdl":{"id":"rmdl","backy":false,"sets":[{"reps":10,"done":true,"kg":15,"planned":true},{"reps":10,"done":true,"kg":15,"planned":true},{"reps":10,"done":true,"kg":15,"planned":true}],"planned":true}},"chk":{},"pain":null,"done":true,"doneAt":1794253320000,"ts":1794253320000,"source":"seed","note":"Hantelbänk 20 kg rapporterad samma kväll. Goblet squat 15 kg bekräftad två dagar senare (“ja” på frågan). Utåtrotation, chins och rumänsk marklyft är från planen.","planned":true},{"id":"h2-2026-11-12-B","date":"2026-11-12","key":"B","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":12.5,"planned":true},{"reps":12,"done":true,"kg":12.5,"planned":true}],"planned":true},"ofly":{"id":"ofly","backy":false,"sets":[{"reps":12,"done":true,"kg":7,"planned":true},{"reps":12,"done":true,"kg":7,"planned":true}],"planned":true},"omut":{"id":"omut","backy":false,"sets":[{"reps":10,"done":true,"kg":10,"planned":true},{"reps":10,"done":true,"kg":10,"planned":true},{"reps":10,"done":true,"kg":10,"planned":true}],"planned":true},"hrod":{"id":"hrod","backy":false,"sets":[{"reps":10,"done":true,"kg":12.5,"planned":true},{"reps":10,"done":true,"kg":12.5,"planned":true},{"reps":10,"done":true,"kg":12.5,"planned":true}],"planned":true},"sitt":{"id":"sitt","backy":false,"sets":[{"reps":10,"done":true,"kg":20},{"reps":10,"done":true,"kg":20},{"reps":10,"done":true,"kg":20}]}},"chk":{},"pain":null,"done":true,"doneAt":1794508860000,"ts":1794508860000,"source":"seed","note":"“Körde gårdagens pass ikväll istället.” Sista övningen (sittande axelpress) 20 kg. Övriga värden från onsdagens plan (utfall 10 kg, med möjlighet att prova 12,5).","planned":true},{"id":"h2-2026-11-16-A","date":"2026-11-16","key":"A","variant":"ord","block":1,"ex":{"utat":{"id":"utat","backy":false,"sets":[{"reps":12,"done":true,"kg":12.5,"planned":true},{"reps":12,"done":true,"kg":12.5,"planned":true}],"planned":true},"gobl":{"id":"gobl","backy":false,"sets":[{"reps":10,"done":true,"kg":15,"planned":true},{"reps":10,"done":true,"kg":15,"planned":true},{"reps":10,"done":true,"kg":15,"planned":true}],"planned":true},"hbank":{"id":"hbank","backy":false,"sets":[{"reps":10,"done":true,"kg":20,"planned":true},{"reps":10,"done":true,"kg":20,"planned":true},{"reps":10,"done":true,"kg":20,"planned":true}],"planned":true},"chins":{"id":"chins","backy":false,"sets":[{"reps":6,"done":true,"kg":0,"planned":true},{"reps":6,"done":true,"kg":0,"planned":true},{"reps":6,"done":true,"kg":0,"planned":true}],"planned":true},"rmdl":{"id":"rmdl","backy":false,"sets":[{"reps":10,"done":true,"kg":15,"planned":true},{"reps":10,"done":true,"kg":15,"planned":true},{"reps":10,"done":true,"kg":15,"planned":true}],"planned":true}},"chk":{},"pain":null,"done":true,"doneAt":1794856320000,"ts":1794856320000,"source":"seed","note":"Bekräftat som klart. Inga vikter angavs; alla värden är från planen (chins 3×6 enligt “3×6 eller mer”).","planned":true}]};</script>
 <script>
@@ -1523,7 +1536,7 @@ R.mer=function(){
   h+='<h2>Backup</h2><div class="card"><p class="small" style="margin-top:0">Allt ligger bara i den här telefonen. Exportera en JSON-fil ibland och spara den i Filer eller iCloud. Senaste backup: <b>'+(S.lastBackup?fdateLong(S.lastBackup):'aldrig')+'</b>.</p>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" id="exp">'+ic('download')+'Exportera</button><button class="b s" id="imp">'+ic('upload')+'Importera</button></div><input type="file" id="impf" accept="application/json,.json" hidden>'
    +'<p class="small" id="impmsg" style="margin-bottom:0"></p></div>';
-  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Version</span><span class="v">v8 · 10 dec 2026</span></div><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
+  h+='<h2>Om appen</h2><div class="card"><div class="row"><span class="k">Version</span><span class="v">v9 · 10 dec 2026</span></div><div class="row"><span class="k">Block</span><span class="v">2 · v. 49 – v. 1</span></div><div class="row"><span class="k">Period</span><span class="v">30 nov – 10 jan</span></div><div class="row"><span class="k">Pass</span><span class="v">max 30 min · 60 s vila</span></div><div class="row"><span class="k">Progression</span><span class="v">+2,5 kg från v. 51</span></div></div>';
   h+='<div class="card"><h3>'+ic('info')+'Lägg på hemskärmen (iPhone)</h3><p class="small" style="margin:0">Öppna sidan i Safari, tryck på Dela och välj <b>Lägg till på hemskärmen</b>. Därefter fungerar appen även utan nät.</p></div>';
   h+='<div class="allergy">'+ic('siren')+'<div>Appen är ett stöd för träningen, inte medicinsk rådgivning. <b>Avbryt övningar som gör ont.</b> Vid domningar, svaghet i benen, smärta som strålar ner i benet eller problem att kissa: ring <a href="tel:1177">1177</a>.</div></div>';
   h+=syncCard();
@@ -1733,7 +1746,7 @@ function syncCard(){
    +'<label class="small" for="syncTok" style="display:block;margin-top:10px">'+(on?'Byt token':'Klistra in token')+'</label>'
    +'<input id="syncTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">'
    +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="b s" id="syncTest">Testa</button><button type="button" class="b" id="syncSave">Spara</button>'
-   +(on?'<button type="button" class="b s" id="syncNow">Synka nu</button><button type="button" class="b d" id="syncOff">Koppla från</button>':'')+'</div>'
+   +'<button type="button" class="b s" id="syncPaste">'+ic('copy')+'Klistra in från urklipp</button>'+(on?'<button type="button" class="b s" id="syncNow">Synka nu</button><button type="button" class="b d" id="syncOff">Koppla från</button>':'')+'</div>'
    +'<p class="small" id="syncMsg" style="min-height:1.2em"></p>'
    +'<details'+(on?'':' open')+'><summary class="small" style="cursor:pointer">Så skapar du token</summary>'
    +'<ol class="small" style="padding-left:1.2em;margin:8px 0 0"><li><a href="'+TOKEN_URL+'" target="_blank" rel="noopener">Öppna GitHub och skapa token</a> (namn, 1 års giltighet och Contents: Read and write fylls i).</li>'
@@ -1750,6 +1763,15 @@ function syncCardAfter(){
       if(!r.ok){msg(r.msg);return}
       SY.token=t;SY.login=r.login;SY.sha=null;saveSync();inp.value='';syncRt.fails=0;setSync('pending');
       toast('Synk kopplad');syncNow('koppling').then(function(){render()})})};
+  var pb=$('#syncPaste');if(pb)pb.onclick=function(){
+    function got(txt){var t=tokenFromText(txt);if(!t){msg('Urklippet är tomt.');return}
+      inp.value=t;msg('Testar…',true);
+      testToken(t).then(function(r){
+        if(!r.ok){msg(r.msg);return}
+        SY.token=t;SY.login=r.login;SY.sha=null;saveSync();inp.value='';syncRt.fails=0;setSync('pending');
+        syncNow('inklistring').then(function(){PAIR.tok=null;PAIR.state='ok';pairRender();render()})})}
+    if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(got).catch(function(){msg('Kunde inte läsa urklippet. Håll fingret i fältet ovan och välj Klistra in, tryck sedan Spara.')})}
+    else msg('Kunde inte läsa urklippet. Håll fingret i fältet ovan och välj Klistra in, tryck sedan Spara.')};
   var n=$('#syncNow');if(n)n.onclick=function(){syncNow('manuell')};
   var o=$('#syncOff');if(o)o.onclick=function(){if(!confirm('Koppla från synk? Datan i appen och i repot ligger kvar.'))return;
     SY={};try{localStorage.removeItem(SYNC_KEY)}catch(e){}clearTimeout(syncRt.timer);clearTimeout(syncRt.retry);syncRt.state='off';toast('Synk frånkopplad');render()}}
@@ -1757,6 +1779,48 @@ function syncChip(){return '<a href="#mer" id="syncchip" class="syncchip '+(sync
 window.addEventListener('online',function(){if(SY.token)syncNow('online')});
 window.addEventListener('offline',function(){if(SY.token)setSync('offline')});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&SY.token&&!syncRt.busy)syncNow('förgrund')});
+
+
+/* ===== Parning via QR/länk (v9) ===== */
+var PAIR={tok:null,state:null,copied:false};
+function isStandalone(){try{return window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches}catch(e){return false}}
+function copyText(text){
+  function fb(){var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,text.length)}catch(e){}var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return Promise.resolve(ok)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(function(){return true}).catch(fb);
+  return fb()}
+function tokenFromText(t){
+  t=String(t||'').trim();
+  var m=t.match(/#pair=([^\s&#]+)/);if(m){try{t=decodeURIComponent(m[1])}catch(e){t=m[1]}}
+  else{m=t.match(/(github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+)/);if(m)t=m[1]}
+  return t.replace(/\s+/g,'')}
+function pairRender(){
+  var el=$('#pair');if(!el)return;
+  if(!PAIR.tok&&!PAIR.state){el.hidden=true;el.innerHTML='';return}
+  var h='<div class="pairbox"><div class="card">',close='<button type="button" class="b s" id="pairClose" style="margin-top:10px">Stäng</button>';
+  if(PAIR.state==='check'){h+='<h3>Kontrollerar token…</h3>'}
+  else if(PAIR.state==='bad'){h+='<h3>Token ogiltig</h3><p class="small">Token fungerade inte eller saknar tillgång till repot traning-data. Be Hälsocoachen om en ny QR-kod.</p>'+close}
+  else if(PAIR.state==='browser'){
+    h+='<h3>Klart i Safari</h3><p style="margin-top:0">Öppna nu appen från <b>hemskärmen</b> och tryck <b>Mer → Synk → Klistra in från urklipp</b>.</p>'
+     +'<p class="small">iPhone öppnar QR-länken i Safari, och hemskärmsappen har ett eget minne. Därför behöver token flyttas med urklipp.</p>'
+     +'<button type="button" class="b full" id="pairCopy">'+ic('copy')+(PAIR.copied?'Kopierad ✓ – kopiera igen':'Kopiera token')+'</button>'+close}
+  else if(PAIR.state==='ok'){h+='<div class="big-ok">Synk kopplad ✓</div><p class="small" style="margin-top:0">Din träning synkas nu till det privata repot. Status syns högst upp på Översikt.</p>'+close}
+  h+='</div></div>';
+  el.innerHTML=h;el.hidden=false;
+  var c=$('#pairClose');if(c)c.onclick=function(){PAIR.tok=null;PAIR.state=null;pairRender()};
+  var cp=$('#pairCopy');if(cp)cp.onclick=function(){copyText(PAIR.tok).then(function(ok){PAIR.copied=ok;pairRender();toast(ok?'Token kopierad':'Kunde inte kopiera – försök igen')})}}
+function connectToken(t){
+  SY.token=t;SY.login=undefined;SY.sha=null;saveSync();syncRt.fails=0;setSync('pending');
+  return syncNow('parning')}
+function pairStart(){
+  var t=window.__PAIR__;if(!t)return;try{delete window.__PAIR__}catch(e){window.__PAIR__=null}
+  PAIR.tok=t;PAIR.state='check';pairRender();
+  testToken(t).then(function(r){
+    if(!r.ok){PAIR.state='bad';pairRender();
+      if(/kontakt/.test(r.msg)){$('#pair h3').textContent='Ingen kontakt med GitHub';$('#pair .small').textContent='Kontrollera nätet och skanna QR-koden igen.'}
+      return}
+    if(isStandalone()){connectToken(t).then(function(){PAIR.state='ok';pairRender();render()})}
+    else{PAIR.state='browser';pairRender();
+      copyText(t).then(function(ok){PAIR.copied=ok;pairRender()})}})}
 
 /* ===== Toast ===== */
 var toastT;function toast(m){var el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2400)}
@@ -1790,6 +1854,7 @@ migrateGoalDumbbells();
 document.addEventListener('pointerdown',function(){unlockAudio()},{passive:true});
 mergeSeed();
 render();
+pairStart();
 if(SY.token)syncNow('start');
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
